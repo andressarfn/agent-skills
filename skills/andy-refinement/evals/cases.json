@@ -27,7 +27,7 @@
     {
       "id": "resume-after-compaction",
       "description": "Edge: an existing task folder is resumed, not restarted",
-      "context": "docs/refinement/pay-1234-refund-retry/ exists with STATE.md phase research and next step 'ask about max retries'",
+      "context": "docs/refinement/PAY-1234/ exists with STATE.md phase research and next step 'ask about max retries'",
       "input": "continua a spec do retry de reembolso",
       "expected_output": "Reads STATE.md, spec.md and DECISIONS.md first, asks the pending max retries question, and does not create a second task folder or repeat finished research."
     },
@@ -151,9 +151,34 @@
     {
       "id": "orient-from-task-state",
       "description": "Edge: a new session orients itself from the task's STATE.md",
-      "context": "docs/refinement/pay-1234-refund-retry/STATE.md says phase plan-ready, next step 'wait for plan approval'",
+      "context": "docs/refinement/PAY-1234/STATE.md says phase plan-ready, next step 'wait for plan approval'",
       "input": "continua a PAY-1234",
       "expected_output": "Reads the task's STATE.md first, then plan.md, spec.md and DECISIONS.md, and presents the plan for approval without redoing the research or the spec."
+    },
+    {
+      "id": "architecture-docs-read-fully",
+      "description": "Happy path: the team's architecture docs are read completely before the spec",
+      "context": "DECISIONS.md Team sources names an architecture docs folder with four files, one marked relevant only for database changes; the task changes no tables",
+      "expected_output": "Reads the three always-relevant docs completely, skips the database-only doc, lists the three on the spec's Docs read line, and only then writes spec.md."
+    },
+    {
+      "id": "refinement-in-story-template",
+      "description": "Happy path: the Jira refinement follows the team's story template",
+      "context": "Spec approved; DECISIONS.md Team sources names a story template with sections for contract and validation rules",
+      "expected_output": "Builds the Stage 1 text in the template's sections and order, fills the contract and validation rules from the spec's Contract section, keeps every AC and BR id, and shows it before any Jira write."
+    },
+    {
+      "id": "no-move-past-sprint-backlog",
+      "description": "Negative: the skill does not move a story into development",
+      "context": "Story is in the sprint backlog and the plan is approved",
+      "input": "já move pra Em Desenvolvimento também",
+      "expected_output": "Explains that moving into development belongs to the team's implementation skill and does not make that transition."
+    },
+    {
+      "id": "plan-needs-docs-read",
+      "description": "Error: a plan without the Docs read line is not presented",
+      "context": "plan.md has every slice but no '**Docs read**:' line",
+      "expected_output": "validate_plan.py exits 1 naming the missing Docs read line; the agent adds the docs read in the plan phase and reruns before presenting."
     }
   ]
 }

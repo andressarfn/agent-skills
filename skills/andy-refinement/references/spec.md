@@ -8,7 +8,7 @@ If `docs/refinement/<task>/` exists, read `STATE.md`, `spec.md` and `docs/refine
 
 ### Step 1: Set up the task folder
 
-1. Pick a task slug in kebab-case from the ticket id or title (`pay-1234-refund-retry`, `export-orders-csv`). Ask only if two slugs are equally plausible.
+1. Name the task folder after the Jira story key (`PAY-1234`). Without a story, use a kebab-case slug from the title (`export-orders-csv`). Ask only if two names are equally plausible.
 2. Create `docs/refinement/<task>/` at the repository root (or the current folder when there is no repository).
 3. Create the task's `STATE.md` from `assets/state-template.md` and set the phase to `research`. It is the first file read to orient yourself in this task. Read `docs/refinement/DECISIONS.md` if it exists: every `active` `AD-NNN` constrains this task. If it does not exist, create it from `assets/decisions-template.md` when the first decision or Jira convention needs a home.
 4. Ask whether the task already has a Jira story, and its key (`PAY-1234`). Usually the story exists and its subtasks do not. Record the answer on the `Jira story` line of `STATE.md` (`PAY-1234` or `none`). Do not write to Jira yet: the refinement goes to Jira in Step 9, after the spec is approved.
@@ -23,7 +23,9 @@ Read every source the user gave completely before forming a view: the request, l
 - Record every source you relied on, with where it is, for the `## Sources` section.
 - Separate what the code already settles from what someone has to decide. Only the second becomes a question.
 
-Expected output: a short list of findings, a list of gray areas, and the sources.
+- **Read the team's architecture docs completely before writing the spec**, when `## Team sources` in `docs/refinement/DECISIONS.md` names them: no partial reads, no reading only the head of a file. Docs that line marks as relevant only in some cases (database changes, migrations, a new service) are read when the task has that case. If the line is empty, ask once where those docs live (or `none`) and save the answer there. Write the docs you read on the spec's `**Docs read**:` line.
+
+Expected output: a short list of findings, a list of gray areas, the docs read, and the sources.
 
 ### Step 3: Ask the gray areas
 
@@ -42,7 +44,9 @@ Copy `assets/spec-template.md` to `docs/refinement/<task>/spec.md` and fill it. 
 - **Business rules**: one rule per line, `BR-1`, `BR-2`. A rule says what must hold, not where the code goes.
 - **Allowed and not allowed**: explicit boundaries, including what is out of scope.
 - **Acceptance criteria**: one observable outcome each, numbered `AC-1`, `AC-2` in order, each with a concrete value that one run settles (a status code, a field, a count, a message, a limit). "Works properly", "handles errors gracefully" or "is fast" is not a criterion. Write them in a When/Then shape when it helps.
-- **Design notes**: only new design the agent could not discover by reading the code (a new contract, a new state, a migration). Delete the section when there is none.
+- **Contract**: the request and response, the event payload or the interface the task adds or changes, with the validation rule for each field. Delete the section when the task changes no contract.
+- **Design notes**: only new design the agent could not discover by reading the code (a new state, a migration). Delete the section when there is none.
+- **Docs read**: the architecture docs read in Step 2, or `none`.
 - **Tests**: do not list individual tests. The rule for implementation is that every new behavior is well tested; the ACs say what behavior.
 - Focus on requirements. Do not dictate file-by-file changes; the plan and the builder settle those.
 

@@ -26,11 +26,11 @@ Todo o estado fica em arquivos dentro do repositório do trabalho, em `docs/refi
 
 ```
 docs/refinement/
-├── DECISIONS.md       # decisões que valem para as próximas tarefas (AD-001...) e convenções do Jira
-└── <tarefa>/
+├── DECISIONS.md       # decisões que valem para as próximas tarefas (AD-001...), convenções do Jira e fontes do time
+└── <chave-da-história>/   # por exemplo PAY-1234
     ├── spec.md        # o refinamento: problema, porquê, regras, pode/não pode, AC-1..N
     ├── STATE.md       # estado da tarefa: fase, próximo passo, chaves do Jira, commit do plano e decisões dela (D-1...)
-    ├── plan.md        # fatias verticais, cada uma com os ACs que cobre
+    ├── plan.md        # rascunho do plano da skill de implement: fatias, camadas, branch, testes e PR
     └── verify.md      # PASS ou FAIL por AC com a evidência, por rodada
 ```
 
@@ -45,6 +45,8 @@ Regras principais:
 - **Commits:** a cada aprovação, a skill commita só os arquivos de `docs/refinement/<tarefa>/`, no branch atual. Ela nunca faz push sem você pedir. Outras worktrees enxergam os arquivos quando estão nesse branch ou depois do merge.
 - **Jira:** no começo a skill pergunta se a história já existe e guarda a chave. A spec é o refinamento: com ela aprovada, a skill cria (ou atualiza) a subtask de backend e, se a história estiver em Refinamento técnico, move para Pronto para desenvolvimento. Com o plano aprovado, ela só pergunta se é para mover a história para o backlog da sprint e atribui a história e as subtasks sem responsável. O plano não vai para o Jira, e a subtask de front não é tocada.
 - **Seu sim antes de cada mudança no Jira:** a skill mostra todas as mudanças de uma vez e só faz com o seu sim naquele momento. Sem conector do Jira, entrega o texto pronto para colar e os passos. As convenções do time (nomes das colunas, transições, quem recebe) ficam em `docs/refinement/DECISIONS.md`.
+- **Alinhada com a skill de implement do time:** a skill lê por completo os docs de arquitetura do repositório antes da spec e do plano, e registra quais leu na linha "Docs read". O refinamento vai para a subtask no formato do template de story do time, com contrato e regras de validação, para a implement usar como spec principal. O plan.md sai como rascunho do plano dela: casos de uso, camadas, branch, mudanças de dados, testes e esboço do PR. A história nunca passa do backlog da sprint: Em desenvolvimento e Code review ficam com as skills de implement e de PR.
+- **Nada interno neste repositório:** os caminhos do template de story, dos docs de arquitetura e os nomes dos status ficam em `docs/refinement/DECISIONS.md`, no repositório do trabalho. A skill pergunta uma vez e guarda lá.
 - **Verify independente:** quem confere não é quem fez. Um subagente que não viu a implementação recebe a spec, o plano e o diff desde o commit do plano, e dá PASS ou FAIL para cada AC com a evidência (o teste ou a sonda que mostrou o resultado). FAIL é corrigido com teste, com o seu ok, e vai para uma segunda rodada com um subagente novo. São no máximo duas rodadas; o que sobrar fica com você.
 
 ## Instalação

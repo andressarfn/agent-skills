@@ -19,7 +19,7 @@ Stage 1 runs at the end of the research and spec phase, Stage 2 at the end of th
 Refinamento técnico ──(spec approved, user's yes)──► Pronto para desenvolvimento ──(plan approved, user's yes)──► Backlog da sprint
 ```
 
-The status names above are the team's defaults. The exact names and transitions live in `docs/refinement/DECISIONS.md`, section `## Jira conventions`.
+This skill never moves a story past the sprint backlog. Later statuses, such as in development or waiting for code review, belong to the team's implementation and pull request skills; never transition into them, even when the user asks in passing. The status names above are the team's defaults. The exact names and transitions live in `docs/refinement/DECISIONS.md`, section `## Jira conventions`.
 
 ## 2. Team conventions in DECISIONS.md
 
@@ -81,7 +81,9 @@ Never remove an existing assignee, and never move the story to a status other th
 
 Write it in the user's language. Keep IDs (`AC-1`, `BR-1`) as they are, so the team can trace each line to the files in `docs/refinement/<task>/`.
 
-Stage 1 writes the refinement; it is the whole Jira text for the task:
+When `## Team sources` in `DECISIONS.md` names a story template, Stage 1 writes the refinement in that template's sections and order, filling its contract and validation rules from the spec's `## Contract`, so the team's implementation skill reads it as its main spec. Map each spec section to the template's closest section, and keep every `AC-N` and `BR-N` id. If the line is empty, ask once where the template lives (or `none`) and save the answer there.
+
+Without a template, Stage 1 writes this, which is the whole Jira text for the task:
 
 ```markdown
 ## Problem
@@ -96,6 +98,9 @@ Stage 1 writes the refinement; it is the whole Jira text for the task:
 ## Allowed and not allowed
 - Allowed: ...
 - Not allowed: ...
+
+## Contract
+{spec Contract, with the validation rule per field; leave out when there is none}
 
 ## Acceptance criteria
 - AC-1: ...

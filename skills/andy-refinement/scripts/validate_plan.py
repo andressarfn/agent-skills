@@ -18,7 +18,18 @@ import re
 import sys
 from pathlib import Path
 
-REQUIRED_PLAN_SECTIONS = ["Approach", "Slices", "AC coverage", "Implementation handoff"]
+REQUIRED_PLAN_SECTIONS = [
+    "Approach",
+    "Use cases and components",
+    "Layers affected",
+    "Branch",
+    "Data changes",
+    "Slices",
+    "AC coverage",
+    "Tests outline",
+    "PR outline",
+    "Implementation handoff",
+]
 REQUIRED_SLICE_FIELDS = ["Covers", "Outcome", "Changes", "Tests", "Done when", "Depends on"]
 
 # Titles that name a layer instead of an outcome suggest a horizontal slice.
@@ -52,7 +63,14 @@ AC_ID = re.compile(r"AC-(\d+)")
 APPROVED_LINE = re.compile(r"^\*\*Approved\*\*:\s*\d{4}-\d{2}-\d{2}\s*-\s*user:\s*\".+\"\s*$")
 SLICE_HEADING = re.compile(r"^###\s+Slice\s+(\d+)\s*:\s*(.*)$", re.IGNORECASE)
 FIELD_LINE = re.compile(r"^\s*[-*]\s*\*\*(.+?)\*\*\s*:\s*(.*)$")
-PLACEHOLDERS = ["TASK TITLE", "OUTCOME SOMEONE CAN WATCH"]
+PLACEHOLDERS = [
+    "TASK TITLE",
+    "OUTCOME SOMEONE CAN WATCH",
+    "Proposed branch name.",
+    "Layer: use case, class or handler to add or change.",
+    "Title and sections of the pull request description.",
+]
+DOCS_READ = re.compile(r"^\*\*Docs read\*\*:\s*(.+)$")
 
 
 def read(path: Path) -> str | None:
@@ -134,6 +152,9 @@ def check_plan(task_dir: Path, acs: list[int], errors: list[str], warnings: list
         errors.append("plan.md has both an approval line and '**Status**: draft'; remove the draft line")
     if require_approved and not plan_approved:
         errors.append("plan is not approved: no '**Approved**: YYYY-MM-DD - user: \"...\"' line in plan.md. Present the plan and wait for the user's words")
+
+    if not any(DOCS_READ.match(line) for line in plan_lines):
+        errors.append("plan.md has no '**Docs read**:' line; list the architecture docs read, or 'none'")
 
     sections = split_sections(plan_text)
     for name in REQUIRED_PLAN_SECTIONS:

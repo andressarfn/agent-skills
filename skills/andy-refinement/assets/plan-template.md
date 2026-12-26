@@ -4,9 +4,27 @@
 
 **Spec**: spec.md (approved YYYY-MM-DD)
 
+**Docs read**: none
+
 ## Approach
 
 Two or three sentences on how the slices build on each other.
+
+## Use cases and components
+
+- Layer: use case, class or handler to add or change.
+
+## Layers affected
+
+- Each layer the slices touch.
+
+## Branch
+
+- Proposed branch name.
+
+## Data changes
+
+- None
 
 ## Slices
 
@@ -24,6 +42,14 @@ Two or three sentences on how the slices build on each other.
 | AC | Slices |
 | --- | --- |
 | AC-1 | Slice 1 |
+
+## Tests outline
+
+- Slice 1: behaviors to prove, and the kind of test.
+
+## PR outline
+
+- Title and sections of the pull request description.
 
 ## Not in this plan
 

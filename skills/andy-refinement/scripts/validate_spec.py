@@ -144,6 +144,9 @@ def check(task_dir: Path, require_approved: bool) -> tuple[int, list[str], list[
     if real_items:
         warnings.append(f"{len(real_items)} open question(s) remain; make sure none blocks the plan before approval")
 
+    if not any(re.match(r"^\*\*Docs read\*\*:\s*\S", line.strip()) for line in lines):
+        errors.append("spec.md has no '**Docs read**:' line; list the architecture docs read, or 'none'")
+
     approved = [line for line in lines if APPROVED_LINE.match(line.strip())]
     draft = [line for line in lines if STATUS_DRAFT.match(line.strip())]
     if approved and draft:

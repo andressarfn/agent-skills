@@ -15,3 +15,10 @@
 - **Sprint backlog transition**:
 - **Default assignee**:
 - **Description format**:
+
+## Team sources
+
+- **Story template**:
+- **Architecture docs**:
+- **Architecture docs read only when relevant**:
+- **Implementation statuses not touched by this skill**:

@@ -4,7 +4,7 @@ description: Runs the work team's refinement flow for a backend task in three ph
 license: CC-BY-4.0
 metadata:
   author: Andressa Ribeiro - github.com/andressarfn
-  version: 2.2.0
+  version: 2.3.0
 ---
 
 # Andy Refinement
@@ -39,20 +39,21 @@ These hold even if no reference file is read.
 2. **Every gray area is asked before the spec is presented**, with your recommendation. An assumption saves no question. Answers are not the approval: the spec that holds them is presented again. Each approval is written as `**Approved**: YYYY-MM-DD - user: "their words"` in `spec.md` and `plan.md` - never one the user did not give.
 3. **Criteria are observable.** Each `AC-N` is one outcome with a concrete value that one run settles. "Works properly" is not a criterion.
 4. **Slices are vertical.** Each slice is an outcome someone can watch, end to end, listing the ACs it closes; never one layer for every slice first ([vertical-slices.md](references/vertical-slices.md)).
-5. **Every Jira change waits for the user's yes in this session**, after the full list is shown. An approval of the spec or the plan is not a yes to Jira. The spec is the refinement that goes to Jira; the plan never does ([jira.md](references/jira.md)).
+5. **Every Jira change waits for the user's yes in this session**, after the full list is shown. An approval of the spec or the plan is not a yes to Jira. The spec is the refinement that goes to Jira, in the team's story template when one is configured; the plan never does. The story never moves past the sprint backlog: later statuses belong to the team's implementation and pull request skills ([jira.md](references/jira.md)).
 6. **An approval authorizes local commits of `docs/refinement/` only.** Name the paths; `git push` and anything outside `docs/refinement/` need an explicit go-ahead for that action.
 7. **The verifier is a fresh sub-agent, never the author.** It gets the spec, the plan, the commit range and a fixed prompt, and a PASS names the test or probe that showed it ([verify.md](references/verify.md)).
-8. **The files hold the run; the chat does not survive a compaction.** Each answer and decision of the task goes into its `STATE.md` `## Decisions` in the turn it arrives; a decision later tasks must follow goes into `DECISIONS.md` as `AD-NNN` when it is made; the status lines of `STATE.md` change at every phase.
+8. **Read the team's architecture docs completely** before writing the spec and the plan, when `DECISIONS.md` names them, and list them on the `**Docs read**:` line of both. The plan is a draft for the implementation skill's own plan: use cases, layers, branch, data changes, tests and PR outline.
+9. **The files hold the run; the chat does not survive a compaction.** Each answer and decision of the task goes into its `STATE.md` `## Decisions` in the turn it arrives; a decision later tasks must follow goes into `DECISIONS.md` as `AD-NNN` when it is made; the status lines of `STATE.md` change at every phase.
 
 ## Artifacts
 
 ```
 docs/refinement/
-├── DECISIONS.md                # decisions later tasks must follow (AD-NNN) and Jira conventions, for the whole repository
-└── <task>/
+├── DECISIONS.md                # for the whole repository: decisions later tasks must follow (AD-NNN), Jira conventions, team sources
+└── <story-key>/                # the Jira story key, e.g. PAY-1234
     ├── spec.md                 # problem, why, rules, allowed and not allowed, AC-1..N, answers; approval line
     ├── STATE.md                # read first: phase, next step, Jira keys, plan commit, the task's decisions (D-N)
-    ├── plan.md                 # vertical slices, each listing the ACs it covers; approval line
+    ├── plan.md                 # draft for the implementation skill's plan: vertical slices, layers, branch, tests, PR; approval line
     └── verify.md               # the verifier's PASS or FAIL per AC with evidence, per round
 ```
 
@@ -83,7 +84,7 @@ Decisions, answers and resuming: [memory.md](references/memory.md).
 
 ## Instructions
 
-1. **Orient.** Find the task slug (kebab-case, from the Jira key or title) and read `docs/refinement/<task>/STATE.md`. No file means a new task.
+1. **Orient.** Find the task folder (the Jira story key, or a kebab-case slug when there is no story) and read `docs/refinement/<task>/STATE.md`. No file means a new task.
 2. **Route.** Pick the first row of the routing table above that holds, and read that phase's reference to the end before acting.
 3. **Run the phase** until its stop: an approval, a yes to the Jira changes, or the question about the next phase. Update `STATE.md` at every change.
 4. **Report** as the Output section says, and stop.
@@ -157,7 +158,7 @@ Not for personal projects (use `tlc-spec-lean`), implementing the slices (the te
 
 User says: "refina a PAY-1234, retry de reembolso"
 
-Actions: no `STATE.md` exists, so the spec phase. Create `docs/refinement/pay-1234-refund-retry/`, record Jira story PAY-1234, read the `AD-NNN` rows in `DECISIONS.md`, research the refunds module, ask the gray areas, record the answers as `D-N` in the task's `STATE.md`, run `validate_spec.py` until it exits 0, and stop for approval.
+Actions: no `STATE.md` exists, so the spec phase. Create `docs/refinement/PAY-1234/`, record Jira story PAY-1234, read the `AD-NNN` rows in `DECISIONS.md`, research the refunds module, ask the gray areas, record the answers as `D-N` in the task's `STATE.md`, run `validate_spec.py` until it exits 0, and stop for approval.
 
 Result: the user sees AC-1..AC-4 and two questions with recommendations. Nothing is committed or written to Jira yet.
 

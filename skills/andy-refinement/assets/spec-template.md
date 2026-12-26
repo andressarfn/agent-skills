@@ -2,6 +2,8 @@
 
 **Status**: draft
 
+**Docs read**: none
+
 ## Problem
 
 What is wrong or missing today, in plain words.
@@ -37,6 +39,10 @@ Why it matters now and for whom. Quote the source when the reason came from some
 ## Acceptance criteria
 
 - **AC-1**: When CONDITION, then OBSERVABLE OUTCOME WITH A CONCRETE VALUE.
+
+## Contract
+
+Request and response, event payload or interface the task adds or changes, with the validation rule for each field. Delete this section when the task changes no contract.
 
 ## Design notes
 

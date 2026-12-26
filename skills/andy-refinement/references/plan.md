@@ -15,8 +15,9 @@ If the spec is not approved, stop. Say so in one line and go back to `references
 ### Step 2: Read everything the plan rests on
 
 1. Read `spec.md`, the `## Decisions` of the task's `STATE.md` and `docs/refinement/DECISIONS.md` completely. Every `active` `AD-NNN` constrains the plan.
-2. Read the code the spec touches, read-only, to find where each AC lands: entry points, data, existing tests and conventions. Subagents may do read-only side searches.
-3. Ask which ACs to plan only if the user said "part of the spec" without naming them. Otherwise plan all of them.
+2. Read the architecture docs named in `## Team sources` completely, as the spec phase did, and check the code layout against them. The plan follows the structure they describe; it never improvises one.
+3. Read the code the spec touches, read-only, to find where each AC lands: entry points, data, existing tests and conventions. Subagents may do read-only side searches.
+4. Ask which ACs to plan only if the user said "part of the spec" without naming them. Otherwise plan all of them.
 
 ### Step 3: Cut vertical slices
 
@@ -41,7 +42,17 @@ Copy `assets/plan-template.md` to `docs/refinement/<task>/plan.md` and fill it. 
 - **Done when**: tests pass and the outcome is observable
 - **Depends on**: earlier slices, or `none`
 
-Fill `## AC coverage` so each AC row names its slices. Keep the `## Implementation handoff` section from the template; the implementation skill reads it.
+Then fill the sections the team's implementation skill uses as the draft of its own plan, so it confirms instead of starting from zero:
+
+- **Docs read**: every architecture doc read in Step 2. The plan is not presented without this line.
+- **Use cases and components**: the use cases, classes or handlers to add or change, by layer.
+- **Layers affected**: each layer the slices touch, following the architecture docs.
+- **Branch**: the proposed branch name, following the repository's convention.
+- **Data changes**: migrations, new or changed queries and how each query plan will be checked, or `none`.
+- **Tests outline**: the behaviors to prove per slice and the kind of test (unit, integration).
+- **PR outline**: the title and the sections of the pull request description.
+
+Fill `## AC coverage` so each AC row names its slices. Keep the `## Implementation handoff` section from the template.
 
 ### Step 5: Check the plan
 

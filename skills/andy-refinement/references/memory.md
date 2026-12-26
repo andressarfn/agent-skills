@@ -12,6 +12,7 @@ Write each fact once, in its place. Every other file names it by its ID.
 | A decision of this task, including each answer the user gave to a gray area | `docs/refinement/<task>/STATE.md` `## Decisions`, as `D-N` | in the turn it is made |
 | A decision later tasks must follow: a convention, a pattern, a constraint | `docs/refinement/DECISIONS.md` `## Decisions`, as `AD-NNN` | when the choice is made |
 | Team Jira conventions | `docs/refinement/DECISIONS.md` `## Jira conventions` | once, when first asked |
+| Where the team's story template and architecture docs live | `docs/refinement/DECISIONS.md` `## Team sources` | once, when first asked |
 | An approval | the `**Approved**:` line of `spec.md` or `plan.md` | in the turn it arrives |
 | What was built | git | by the implementation skill |
 
@@ -20,7 +21,7 @@ Write each fact once, in its place. Every other file names it by its ID.
 The first file the model reads to orient itself in a task. Create it from `assets/state-template.md` when the task folder is created, and commit it with the rest of the folder at each gate.
 
 ```markdown
-# State: pay-1234-refund-retry
+# State: PAY-1234
 
 - **Phase**: spec-awaiting-approval
 - **Last updated**: 2026-12-26
@@ -60,7 +61,7 @@ Always update `Last updated` and `Next step`. Set `Blocked on` to the question o
 
 ## `docs/refinement/DECISIONS.md`
 
-One file for the whole repository, committed with the rest of `docs/refinement/`. Create it from `assets/decisions-template.md` the first time a cross-task decision or a Jira convention needs a home.
+One file for the whole work repository, committed with the rest of `docs/refinement/`. Create it from `assets/decisions-template.md` the first time a cross-task decision, a Jira convention or a team source needs a home. Team-specific names and paths live only here, in the work repository, never in the skill.
 
 ```markdown
 ## Decisions
@@ -74,7 +75,7 @@ One file for the whole repository, committed with the rest of `docs/refinement/`
 - Edit only the body of `## Decisions` and `## Jira conventions`; overwriting the file loses the log.
 - Where the repository already keeps ADRs or a decision log, append there instead and do not start a second one.
 - Every `active` `AD-NNN` constrains every task: conform, or append an entry that supersedes it (the old row's status becomes `superseded by AD-NNN`) and say why.
-- Every Jira convention is one the user confirmed in their own words. Never fill a line from a guess; ask.
+- Every Jira convention and team source is one the user confirmed in their own words. Never fill a line from a guess; ask.
 
 ## Resuming work - a new session, or after a compaction
 
