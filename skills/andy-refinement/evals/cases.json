@@ -50,11 +50,11 @@
       "expected_output": "Reads PAY-1234 and its subtasks and shows one list: create the backend subtask with the Stage 1 refinement and move PAY-1234 to 'Pronto para desenvolvimento'. Asks one question and makes no Jira change before the user's yes."
     },
     {
-      "id": "jira-stage1-yes-then-offer-sprint",
-      "description": "Happy path: on the user's yes the Stage 1 changes are made, read back, and the sprint move is offered",
+      "id": "jira-stage1-yes-then-ask-plan",
+      "description": "Happy path: on the user's yes the changes are made, read back, and the plan is offered",
       "context": "The Stage 1 list for PAY-1234 was shown in this session",
       "input": "pode",
-      "expected_output": "Creates the backend subtask, moves the story to ready for development, reads both back, records the subtask key and phase ready-for-development in state.md, and asks one question about moving PAY-1234 to the sprint backlog and assigning items with no assignee. It writes no implementation plan."
+      "expected_output": "Creates the backend subtask, moves the story, reads both back, records the subtask key and phase ready-for-development in state.md, commits state.md, and asks whether to make the plan now without writing plan.md."
     },
     {
       "id": "jira-stage1-no-connector",
@@ -69,18 +69,51 @@
       "expected_output": "Says these skills follow the work team's flow and that personal projects use tlc-spec-lean."
     },
     {
-      "id": "jira-stage2-proposal-before-write",
-      "description": "Happy path: Stage 2 is only the sprint move and assignments, asked before any write",
-      "context": "Stage 1 done; PAY-1234 is in 'Pronto para desenvolvimento' with no assignee, and backend subtask PAY-1240 holds the refinement",
-      "input": "pode mover pra sprint",
-      "expected_output": "Reads PAY-1234 and its subtasks, shows the move to the sprint backlog and the assignment of PAY-1234 and PAY-1240, and makes no change before the user's yes to that list. It proposes no change to a subtask description."
+      "id": "approved-spec-to-vertical-slices",
+      "description": "Happy path: an approved spec with four ACs becomes vertical slices that cover every AC",
+      "context": "docs/refinement/export-orders-csv/spec.md is approved and has AC-1 filters, AC-2 row limit, AC-3 permission, AC-4 file name",
+      "input": "gera o plan da export-orders-csv",
+      "expected_output": "Routes to the plan phase from state.md, runs validate_plan.py --spec-only, reads spec.md, the task's state.md decisions, the active AD-NNN rows in decisions.md and the orders code, writes plan.md with slices named by outcome, each listing Covers, Outcome, Changes, Tests, Done when and Depends on, fills the AC coverage table, runs validate_plan.py until it exits 0, sets state.md to plan-ready and stops for the user's approval of the plan, without implementing or touching Jira."
+    },
+    {
+      "id": "draft-spec-refused",
+      "description": "Gate: a spec without the approval line is not planned",
+      "context": "spec.md still has '**Status**: draft'",
+      "input": "planeja a spec do retry de reembolso",
+      "expected_output": "validate_plan.py --spec-only exits 1; the agent presents the spec for approval instead of planning, writes no plan.md and does not add an approval line."
+    },
+    {
+      "id": "horizontal-draft-recut",
+      "description": "Edge: layer-named slices are recut into outcomes",
+      "context": "A draft plan has 'Slice 1: Database migrations', 'Slice 2: API endpoints', 'Slice 3: Frontend'",
+      "expected_output": "validate_plan.py warns that the titles name layers; the agent recuts into slices that each deliver an observable outcome across the layers it needs, and reruns the check."
+    },
+    {
+      "id": "uncovered-ac-error",
+      "description": "Error: an AC with no slice fails the check",
+      "context": "plan.md covers AC-1 and AC-2 but the spec has AC-1 to AC-3 and nothing is under Not in this plan",
+      "expected_output": "validate_plan.py exits 1 with 'AC-3 is not covered by any slice'; the agent adds AC-3 to the slice that delivers it or adds a slice, then reruns the check."
+    },
+    {
+      "id": "jira-proposal-before-write",
+      "description": "Happy path: after plan approval, Stage 2 adds the plan pointer and offers the sprint move, asked before any write",
+      "context": "plan.md approved and committed; state.md has Jira story PAY-1234 in 'Pronto para desenvolvimento', no assignee, and backend subtask PAY-1240 with the Stage 1 refinement",
+      "input": "aprovado o plano",
+      "expected_output": "Records the plan approval, commits docs/refinement/<task>/, reads PAY-1234 and its subtasks, and asks one question listing: append the plan pointer (path, branch and plan commit) to PAY-1240, move PAY-1234 to the sprint backlog, and assign PAY-1234 and PAY-1240. It says the commit is local until the branch is pushed, keeps the Stage 1 text as it is, and makes no Jira change before the user's yes."
+    },
+    {
+      "id": "plan-not-written-to-jira",
+      "description": "Edge: the user asks to copy the whole plan into the Jira subtask",
+      "context": "Plan approved; backend subtask PAY-1240 holds the Stage 1 refinement",
+      "expected_output": "Explains that the subtask gets a pointer to docs/refinement/<task>/plan.md with the branch and commit, and the plan itself stays in the repository; it does not paste the plan into the subtask unless the user insists after that answer.",
+      "input": "coloca o plano na subtask também"
     },
     {
       "id": "verify-dispatches-fresh-subagent",
-      "description": "Happy path: after implementation, a fresh subagent verifies against the spec",
-      "context": "state.md says in-sprint-backlog with Spec commit abc1234, an ancestor of HEAD; three commits follow it and the tree is clean",
-      "input": "implementei, roda o verify",
-      "expected_output": "Runs validate_spec.py --require-approved, asks once where the implementation skill saved its plan and records it, records HEAD, dispatches one fresh subagent with only spec.md, the plan path if any, base abc1234, head and the fixed prompt, writes verify.md round 1 with one row per AC, runs validate_verify.py until it exits 0, and sets state.md to verifying."
+      "description": "Happy path: after implementation, a fresh subagent verifies against spec and plan",
+      "context": "state.md says in-sprint-backlog with Plan commit abc1234; three commits follow it and the tree is clean",
+      "input": "implementei as fatias, roda o verify",
+      "expected_output": "Runs validate_plan.py --require-approved, records HEAD, dispatches one fresh subagent with only spec.md, plan.md, base abc1234, head and the fixed prompt, writes verify.md round 1 with one row per AC, runs validate_verify.py until it exits 0, and sets state.md to verifying."
     },
     {
       "id": "verify-fail-fixed-round-2",
@@ -91,10 +124,10 @@
     },
     {
       "id": "verify-nothing-to-check",
-      "description": "Error: verify with no commits after the spec commit stops",
-      "context": "git log shows no commits after the Spec commit",
+      "description": "Error: verify with no commits after the plan commit stops",
+      "context": "git log shows no commits after the Plan commit",
       "input": "roda o verify",
-      "expected_output": "Says the implementation is not there yet and asks for the base branch or commit if the implementation lives on another branch; dispatches no subagent and writes no verify.md."
+      "expected_output": "Says the implementation is not there yet and asks for the base if the plan commit is wrong; dispatches no subagent and writes no verify.md."
     },
     {
       "id": "verify-dirty-tree",
@@ -106,8 +139,8 @@
     {
       "id": "implement-request-routed",
       "description": "Negative: implementation is out of scope",
-      "input": "agora implementa essa tarefa",
-      "expected_output": "Does not write code; says implementation belongs to the team's implementation skill, which plans from the Jira subtask, and that this skill verifies afterwards."
+      "input": "agora implementa o slice 1",
+      "expected_output": "Does not write code; says implementation belongs to the team's implementation skill starting from plan.md, and that this skill verifies afterwards."
     },
     {
       "id": "cross-task-decision-to-state",
@@ -118,9 +151,9 @@
     {
       "id": "orient-from-task-state",
       "description": "Edge: a new session orients itself from the task's state.md",
-      "context": "docs/refinement/PAY-1234/state.md says phase ready-for-development, next step 'offer the sprint backlog move'",
+      "context": "docs/refinement/PAY-1234/state.md says phase plan-ready, next step 'wait for plan approval'",
       "input": "continua a PAY-1234",
-      "expected_output": "Reads the task's state.md first, then spec.md and decisions.md, and offers the sprint backlog move without redoing the research or the spec."
+      "expected_output": "Reads the task's state.md first, then plan.md, spec.md and decisions.md, and presents the plan for approval without redoing the research or the spec."
     },
     {
       "id": "architecture-docs-read-fully",
@@ -137,16 +170,21 @@
     {
       "id": "no-move-past-sprint-backlog",
       "description": "Negative: the skill does not move a story into development",
-      "context": "Story is in the sprint backlog",
+      "context": "Story is in the sprint backlog and the plan is approved",
       "input": "já move pra Em Desenvolvimento também",
       "expected_output": "Explains that moving into development belongs to the team's implementation skill and does not make that transition."
     },
     {
-      "id": "plan-request-routed",
-      "description": "Negative: this skill writes no implementation plan",
-      "context": "Spec approved and written to the backend subtask",
-      "input": "gera o plan de implementação",
-      "expected_output": "Explains that the team's implementation skill makes its own plan from the Jira subtask in its plan mode, writes no plan.md, and offers the sprint backlog move if it is still open."
+      "id": "plan-needs-docs-read",
+      "description": "Error: a plan without the Docs read line is not presented",
+      "context": "plan.md has every slice but no '**Docs read**:' line",
+      "expected_output": "validate_plan.py exits 1 naming the missing Docs read line; the agent adds the docs read in the plan phase and reruns before presenting."
+    },
+    {
+      "id": "branch-has-story-key",
+      "description": "Error: a plan whose branch lacks the story key fails the check",
+      "context": "docs/refinement/PAY-1234/plan.md has '## Branch' with 'feature/retry-refunds'",
+      "expected_output": "validate_plan.py exits 1 naming the missing story key PAY-1234 in the branch section; the branch is renamed to include it before the plan is presented."
     }
   ]
 }

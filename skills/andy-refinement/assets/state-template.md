@@ -6,8 +6,7 @@
 - **Blocked on**: nothing
 - **Jira story**: none
 - **Jira subtask**: none
-- **Spec commit**: none
-- **Implementation plan**: none
+- **Plan commit**: none
 
 ## Decisions
 

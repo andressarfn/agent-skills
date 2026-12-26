@@ -48,7 +48,7 @@ Copy `assets/spec-template.md` to `docs/refinement/<task>/spec.md` and fill it. 
 - **Design notes**: only new design the agent could not discover by reading the code (a new state, a migration). Delete the section when there is none.
 - **Docs read**: the architecture docs read in Step 2, or `none`.
 - **Tests**: do not list individual tests. The rule for implementation is that every new behavior is well tested; the ACs say what behavior.
-- Focus on requirements. Do not dictate file-by-file changes; the team's implementation skill settles those in its own plan.
+- Focus on requirements. Do not dictate file-by-file changes; the plan and the builder settle those.
 
 ### Step 5: Check the spec
 
@@ -63,7 +63,7 @@ Set `state.md` to `spec-awaiting-approval` and stop. Present, in this order:
 3. Defaults you picked that the user may want to correct
 4. The path to `spec.md`
 
-Do not start implementation, and do not treat silence or "looks good so far" as approval.
+Do not write `plan.md`, do not start implementation, and do not treat silence or "looks good so far" as approval.
 
 ### Step 7: Record the approval
 
@@ -77,14 +77,12 @@ If the user asks for changes instead, apply them, add each one as a `D-N` entry 
 
 ### Step 8: Commit the refinement
 
-Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/decisions.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> spec approved`. Commit on the current branch, locally. Never push: pushing needs the user's go-ahead for that action. Write the commit hash on the `Spec commit` line of `state.md`; the verify phase diffs from it. Tell the user the commit hash and branch, because other worktrees see the files once they are on that branch or it is merged.
+Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/decisions.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> spec approved`. Commit on the current branch, locally. Never push: pushing needs the user's go-ahead for that action. Tell the user the commit hash and branch, because other worktrees see the files once they are on that branch or it is merged.
 
 ### Step 9: Publish the spec to Jira
 
 Read `references/jira.md`, section "Stage 1: after the spec", and follow it. In short: read the story from the `Jira story` line, find or propose the backend subtask with the refinement text, and propose moving the story from the technical refinement status to ready for development. Show every change at once and make them only on the user's yes in this session. Without a Jira connector, hand over the text ready to paste and the steps. Set `state.md` to `ready-for-development` once the story moved, and commit the updated `state.md` the same way as Step 8.
 
-### Step 10: Offer the sprint backlog and stop
+### Step 10: Ask whether to plan
 
-Follow `references/jira.md`, section "Stage 2: into the sprint": ask whether to move the story to the sprint backlog and assign the story and subtasks that have no assignee. On yes, make the changes, read them back and set `state.md` to `in-sprint-backlog`. On no, leave the phase at `ready-for-development`.
-
-Then stop. This skill writes no implementation plan: the team's implementation skill reads the refinement from the backend subtask and makes its own plan. Set the next step in `state.md` to `implement with the team's skill, then come back for verify`, commit `state.md` the same way as Step 8, and tell the user they can come back here to verify once the work is implemented.
+Ask the user whether to make the plan now. On yes, continue with `references/plan.md`. On no, set the next step in `state.md` to `plan` and stop.

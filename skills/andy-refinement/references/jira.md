@@ -1,6 +1,6 @@
 # Publishing the refinement to Jira
 
-Both stages run at the end of the spec phase, each with its own yes. Stage 1 writes the backend technical refinement and moves the story to ready for development; Stage 2 only moves the story into the sprint and fills missing assignees. Front-end subtasks and story creation are out of scope.
+Stage 1 runs at the end of the research and spec phase, Stage 2 at the end of the plan phase. Stage 1 writes the backend technical refinement; Stage 2 adds a pointer to the plan on the backend subtask and moves the story into the sprint. Front-end subtasks and story creation are out of scope.
 
 ## Contents
 
@@ -8,7 +8,7 @@ Both stages run at the end of the spec phase, each with its own yes. Stage 1 wri
 2. Team conventions in decisions.md
 3. Read before proposing
 4. Stage 1: after the spec
-5. Stage 2: into the sprint
+5. Stage 2: after the plan
 6. Refinement template
 7. Confirm, write, read back
 8. Without a Jira connector
@@ -16,7 +16,7 @@ Both stages run at the end of the spec phase, each with its own yes. Stage 1 wri
 ## 1. The flow on the board
 
 ```
-Refinamento técnico ──(spec approved, user's yes)──► Pronto para desenvolvimento ──(user's yes)──► Backlog da sprint
+Refinamento técnico ──(spec approved, user's yes)──► Pronto para desenvolvimento ──(plan approved, user's yes)──► Backlog da sprint
 ```
 
 This skill never moves a story past the sprint backlog. Later statuses, such as in development or waiting for code review, belong to the team's implementation and pull request skills; never transition into them, even when the user asks in passing. The status names above are the team's defaults. The exact names and transitions live in `docs/refinement/decisions.md`, section `## Jira conventions`.
@@ -61,16 +61,17 @@ Runs once the spec carries its approval line and is committed.
 | Story status is the technical refinement status | Move the story with the ready for development transition |
 | Story status is anything else | Do not move it; mention its status in the report |
 
-Record the subtask key on the `Jira subtask` line of `state.md`. Then go to Stage 2.
+Record the subtask key on the `Jira subtask` line of `state.md`. Then ask the user whether to make the plan now.
 
 Never change a subtask that is not the backend one, and never remove an existing assignee.
 
-## 5. Stage 2: into the sprint
+## 5. Stage 2: after the plan
 
-Runs right after Stage 1, or later when the user asks for it. It never changes a subtask description: the refinement written in Stage 1 is the whole Jira text for the task.
+Runs once the plan carries its approval line and is committed. The plan stays in the repository: Stage 2 never copies it into Jira. It only appends the plan pointer below the refinement on the backend subtask, leaving the Stage 1 text as it is.
 
 | Condition | Change |
 | --- | --- |
+| Backend subtask has no plan pointer, or an older one | Append the plan pointer (below), or replace only the old pointer |
 | Story status is ready for development | Ask whether to move the story with the sprint backlog transition |
 | Story or any of its subtasks has no assignee | Assign it to the person the user names (the default assignee when the conventions file has one) |
 | Story status is anything else | Do not move it; mention its status in the report |
@@ -111,13 +112,24 @@ Without a template, Stage 1 writes this, which is the whole Jira text for the ta
 Refinement files: docs/refinement/{task}/ (commit {hash})
 ```
 
+Stage 2 appends this pointer below the refinement, the way the team links an ADR or an RFC:
+
+```markdown
+## Implementation plan
+- File: docs/refinement/{task}/plan.md
+- Branch: {branch where the plan commit lives}
+- Commit: {plan commit hash}
+```
+
+The commit is local until the user pushes the branch; say so when you propose Stage 2.
+
 Leave out `Design notes`, `Sources` and anything internal to the agent's work. Do not paste the whole spec: the subtask is read by people estimating and picking up the work, and the full files are in the repository.
 
 ## 7. Confirm, write, read back
 
 1. Show the user the full list of changes for the stage and the refinement text, then ask one question: "Can I make these N changes in Jira?"
-2. Act only on a yes from the user in this session that answers that list. An approval of the spec is not a yes to Jira. If the user changes the list, show it again.
-3. Make the changes in this order: create or update the subtask (Stage 1 only), then the assignments, then the story move last. If one fails, stop, report Jira's message for that item and what was already done, and do not retry it silently.
+2. Act only on a yes from the user in this session that answers that list. An approval of the spec or the plan is not a yes to Jira. If the user changes the list, show it again.
+3. Make the changes in this order: create or update the subtask (Stage 1) or append the plan pointer (Stage 2), then the assignments, then the story move last. If one fails, stop, report Jira's message for that item and what was already done, and do not retry it silently.
 4. Read each changed item back from Jira and confirm it holds what was approved.
 5. Report: the subtask key, the story's new status, who is assigned to what, and anything left unchanged on purpose.
 
