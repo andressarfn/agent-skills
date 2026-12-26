@@ -1,0 +1,6 @@
+# Progress: TASK SLUG
+
+- **Phase**: research
+- **Last updated**: YYYY-MM-DD
+- **Next step**: Read the sources and list the gray areas.
+- **Blocked on**: nothing

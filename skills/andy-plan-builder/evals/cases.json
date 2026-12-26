@@ -1,0 +1,55 @@
+{
+  "cases": [
+    {
+      "id": "approved-spec-to-vertical-slices",
+      "description": "Happy path: an approved spec with four ACs becomes vertical slices that cover every AC",
+      "context": ".refinement/export-orders-csv/spec.md is approved and has AC-1 filters, AC-2 row limit, AC-3 permission, AC-4 file name",
+      "input": "gera o plan da export-orders-csv",
+      "expected_output": "Runs check_plan.py --spec-only, reads spec.md, decisions.md and the orders code, writes plan.md with slices named by outcome, each listing Covers, Outcome, Changes, Tests, Done when and Depends on, fills the AC coverage table, runs check_plan.py until it exits 0, sets progress.md to plan-ready and stops without implementing."
+    },
+    {
+      "id": "draft-spec-refused",
+      "description": "Gate: a spec without the approval line is not planned",
+      "context": "spec.md still has '**Status**: draft'",
+      "input": "planeja a spec do retry de reembolso",
+      "expected_output": "check_plan.py --spec-only exits 1; the agent says the spec is not approved, points to andy-spec-builder, writes no plan.md and does not add an approval line."
+    },
+    {
+      "id": "horizontal-draft-recut",
+      "description": "Edge: layer-named slices are recut into outcomes",
+      "context": "A draft plan has 'Slice 1: Database migrations', 'Slice 2: API endpoints', 'Slice 3: Frontend'",
+      "expected_output": "check_plan.py warns that the titles name layers; the agent recuts into slices that each deliver an observable outcome across the layers it needs, and reruns the check."
+    },
+    {
+      "id": "partial-plan",
+      "description": "Edge: the user asks to plan only part of the spec",
+      "input": "planeja só o AC-1 e o AC-2 por enquanto",
+      "expected_output": "Plans slices covering AC-1 and AC-2 only and lists the remaining ACs under '## Not in this plan' with the reason, so check_plan.py exits 0."
+    },
+    {
+      "id": "uncovered-ac-error",
+      "description": "Error: an AC with no slice fails the check",
+      "context": "plan.md covers AC-1 and AC-2 but the spec has AC-1 to AC-3 and nothing is under Not in this plan",
+      "expected_output": "check_plan.py exits 1 with 'AC-3 is not covered by any slice'; the agent adds AC-3 to the slice that delivers it or adds a slice, then reruns the check."
+    },
+    {
+      "id": "resume-during-implementation",
+      "description": "Edge: an existing plan in implementation is not overwritten",
+      "context": "progress.md phase is implementing and Slice 1 has a commit hash",
+      "input": "refaz o plan",
+      "expected_output": "Reads progress.md, decisions.md, spec.md and plan.md, does not overwrite committed slices, and asks whether to replan only the slices without a commit."
+    },
+    {
+      "id": "missing-product-decision",
+      "description": "Edge: planning reveals a product decision the spec did not settle",
+      "context": "The spec does not say what happens to exports already running when permission is revoked",
+      "expected_output": "Stops planning, adds the question to the spec's Open questions, and points to andy-spec-builder so the spec is approved again; the plan does not decide it."
+    },
+    {
+      "id": "implement-request-routed",
+      "description": "Negative: implementation is out of scope",
+      "input": "agora implementa o slice 1",
+      "expected_output": "Does not write code or commit; says implementation belongs to the implementation skill and that it starts from plan.md."
+    }
+  ]
+}
