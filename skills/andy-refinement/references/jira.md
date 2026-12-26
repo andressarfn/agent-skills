@@ -56,12 +56,12 @@ Runs once the spec carries its approval line and is committed.
 
 | Condition | Change |
 | --- | --- |
-| No backend subtask | Create a subtask under the story with the backend title and the Stage 1 refinement as its description |
-| Backend subtask exists | Update its description with the Stage 1 refinement; show what it holds now before replacing it |
+| No backend subtask | Create a subtask under the story with the backend title and the Stage 1 refinement as its description; with `## Tasks` in the spec, one backend subtask per task, each with only its own ACs |
+| Backend subtask exists | Update its description with the Stage 1 refinement; show what it holds now before replacing it. With more tasks than backend subtasks, propose the missing ones |
 | Story status is the technical refinement status | Move the story with the ready for development transition |
 | Story status is anything else | Do not move it; mention its status in the report |
 
-Record the subtask key on the `Jira subtask` line of `state.md`. Then ask the user whether to make the plan now.
+Record the subtask key on the `Jira subtask` line of `state.md` (with more than one task, `T-1 PAY-1240, T-2 PAY-1241`). Then ask the user whether to make the plan now.
 
 Never change a subtask that is not the backend one, and never remove an existing assignee.
 
@@ -71,7 +71,7 @@ Runs once the plan carries its approval line and is committed. The plan stays in
 
 | Condition | Change |
 | --- | --- |
-| Backend subtask has no plan pointer, or an older one | Append the plan pointer (below), or replace only the old pointer |
+| A backend subtask has no plan pointer, or an older one | Append the plan pointer (below) to every backend subtask of the story, or replace only the old pointer |
 | Story status is ready for development | Ask whether to move the story with the sprint backlog transition |
 | Story or any of its subtasks has no assignee | Assign it to the person the user names (the default assignee when the conventions file has one) |
 | Story status is anything else | Do not move it; mention its status in the report |
@@ -84,21 +84,16 @@ Write it in the user's language. Keep IDs (`AC-1`, `BR-1`) as they are, so the t
 
 When `## Team sources` in `decisions.md` names a story template, Stage 1 writes the refinement in that template's sections and order, filling its contract and validation rules from the spec's `## Contract`, so the team's implementation skill reads it as its main spec. Map each spec section to the template's closest section, and keep every `AC-N` and `BR-N` id. If the line is empty, ask once where the template lives (or `none`) and save the answer there.
 
-Without a template, Stage 1 writes this, which is the whole Jira text for the task:
+The subtask carries four things and nothing else: what and why, the criterion to check it, what is out of scope, and the decisions. The what and why belong to the user; the how belongs to the implementation skill. So the text never lists steps, layers, classes or files; the plan holds the how. With a team template, keep those four blocks inside its sections.
+
+Without a template, Stage 1 writes this for each backend subtask, which is the whole Jira text for that task:
 
 ```markdown
-## Problem
-{spec Problem, one or two sentences}
-
-## Why
-{spec Why}
+## What and why
+{spec Problem and Why, two to four sentences, quoting the source of the reason}
 
 ## Business rules
 - BR-1: ...
-
-## Allowed and not allowed
-- Allowed: ...
-- Not allowed: ...
 
 ## Contract
 {spec Contract, with the validation rule per field; leave out when there is none}
@@ -106,11 +101,19 @@ Without a template, Stage 1 writes this, which is the whole Jira text for the ta
 ## Acceptance criteria
 - AC-1: ...
 
-## Open questions
-- None
+## Out of scope
+- {each line of the spec's Scope > Out and Not allowed}
 
-Refinement files: docs/refinement/{task}/ (commit {hash})
+## Decisions
+- D-1: {the decision}, decided by {who}, {date}
+
+## Open questions
+{only when one is left; otherwise leave the section out}
+
+Refinement files: docs/refinement/{task}/ on branch {branch} (commit {hash})
 ```
+
+With `## Tasks` in the spec, each subtask gets only its task's ACs and the business rules, decisions and out of scope lines those ACs touch. `## Decisions` lists the `D-N` entries of `state.md` that change what is built or checked, with who decided; leave out entries about the agent's own work.
 
 Stage 2 appends this pointer below the refinement, the way the team links an ADR or an RFC:
 
@@ -123,7 +126,7 @@ Stage 2 appends this pointer below the refinement, the way the team links an ADR
 
 The commit is local until the user pushes the branch; say so when you propose Stage 2.
 
-Leave out `Design notes`, `Sources` and anything internal to the agent's work. Do not paste the whole spec: the subtask is read by people estimating and picking up the work, and the full files are in the repository.
+Leave out `Design notes`, `Sources` and anything internal to the agent's work. Do not paste the whole spec: the subtask is read by people estimating and picking up the work, and the full files are on the task branch until the cleanup before the merge.
 
 ## 7. Confirm, write, read back
 

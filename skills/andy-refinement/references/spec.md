@@ -12,7 +12,7 @@ If `docs/refinement/<task>/` exists, read `state.md`, `spec.md` and `docs/refine
 2. Create `docs/refinement/<task>/` at the repository root (or the current folder when there is no repository).
 3. Create the task's `state.md` from `assets/state-template.md` and set the phase to `research`. It is the first file read to orient yourself in this task. Read `docs/refinement/decisions.md` if it exists: every `active` `AD-NNN` constrains this task. If it does not exist, create it from `assets/decisions-template.md` when the first decision or Jira convention needs a home.
 4. Ask whether the task already has a Jira story, and its key (`PAY-1234`). Usually the story exists and its subtasks do not. Record the answer on the `Jira story` line of `state.md` (`PAY-1234` or `none`). Do not write to Jira yet: the refinement goes to Jira in Step 9, after the spec is approved.
-5. `docs/refinement/` is committed to the repository, so every worktree and every later session can read it. Commits happen at the approval steps below, never during research.
+5. The task's files are a draft: they are committed on the task branch only, never on the default branch, and they are cleaned up before the merge (`references/cleanup.md`). Commits happen at the approval steps below, never during research. If you are on the default branch, you will propose the task branch in Step 8; until then, write the files without committing.
 
 ### Step 2: Research
 
@@ -26,6 +26,12 @@ Read every source the user gave completely before forming a view: the request, l
 - **Read the team's architecture docs completely before writing the spec**, when `## Team sources` in `docs/refinement/decisions.md` names them: no partial reads, no reading only the head of a file. Docs that line marks as relevant only in some cases (database changes, migrations, a new service) are read when the task has that case. If the line is empty, ask once where those docs live (or `none`) and save the answer there. Write the docs you read on the spec's `**Docs read**:` line.
 
 Expected output: a short list of findings, a list of gray areas, the docs read, and the sources.
+
+Then size the work, because the size decides what to write:
+
+- **Small enough to skip the spec**: the right behavior is obvious, few files change and no new rule appears (a bug with a clear fix). Say so and recommend going straight to a test that fails and the fix with the team's implementation skill. On the user's yes, set `state.md` to `skipped` with their words as a `D-N` entry, and offer a short Jira text with only what and the criterion. Stop there.
+- **One task**: one behavior that fits one reviewable pull request and one working session. The spec has no `## Tasks` section.
+- **More than one task**: the work does not fit one reviewable pull request, needs more than one session, or mixes two behaviors. Propose the cut in the spec's `## Tasks` section: each task is a vertical slice that works alone and is tested end to end, and closes its own ACs. You propose the cut; the user approves the cut, not the steps. Never cut by layer (database, then service, then API, then screen): nothing works end to end until the last task.
 
 ### Step 3: Ask the gray areas
 
@@ -42,8 +48,9 @@ Copy `assets/spec-template.md` to `docs/refinement/<task>/spec.md` and fill it. 
 
 - **Problem and Why**: the pain today and the reason it matters now, in plain words. Quote the source when the reason came from someone.
 - **Business rules**: one rule per line, `BR-1`, `BR-2`. A rule says what must hold, not where the code goes.
-- **Allowed and not allowed**: explicit boundaries, including what is out of scope.
-- **Acceptance criteria**: one observable outcome each, numbered `AC-1`, `AC-2` in order, each with a concrete value that one run settles (a status code, a field, a count, a message, a limit). "Works properly", "handles errors gracefully" or "is fast" is not a criterion. Write them in a When/Then shape when it helps.
+- **Scope and Allowed and not allowed**: explicit boundaries. Everything the task does not deliver goes under `### Out`, because it becomes the out of scope block in Jira.
+- **Acceptance criteria**: one observable outcome each, numbered `AC-1`, `AC-2` in order, each with a concrete value that one run settles (a status code, a field, a count, a message, a limit). "Works properly", "handles errors gracefully" or "is fast" is not a criterion. Write them in a When/Then shape when it helps. An AC says what someone can observe, never how: no file names, layers or classes. The check refuses them, because the how belongs to the plan.
+- **Tasks**: only when the size check found more than one task. One line each: `- **T-1**: <outcome someone can watch>. Covers: AC-1, AC-2`. Every AC belongs to exactly one task. Delete the section for a single task.
 - **Contract**: the request and response, the event payload or the interface the task adds or changes, with the validation rule for each field. Delete the section when the task changes no contract.
 - **Design notes**: only new design the agent could not discover by reading the code (a new state, a migration). Delete the section when there is none.
 - **Docs read**: the architecture docs read in Step 2, or `none`.
@@ -59,9 +66,10 @@ Run `scripts/validate_spec.py` against the task folder. Fix every error it repor
 Set `state.md` to `spec-awaiting-approval` and stop. Present, in this order:
 
 1. The ACs, one line each
-2. Questions that still block, with your recommendation
-3. Defaults you picked that the user may want to correct
-4. The path to `spec.md`
+2. The task cut, when there is more than one task
+3. Questions that still block, with your recommendation
+4. Defaults you picked that the user may want to correct
+5. The path to `spec.md`
 
 Do not write `plan.md`, do not start implementation, and do not treat silence or "looks good so far" as approval.
 
@@ -77,11 +85,11 @@ If the user asks for changes instead, apply them, add each one as a `D-N` entry 
 
 ### Step 8: Commit the refinement
 
-Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/decisions.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> spec approved`. Commit on the current branch, locally. Never push: pushing needs the user's go-ahead for that action. Tell the user the commit hash and branch, because other worktrees see the files once they are on that branch or it is merged.
+Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/decisions.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> spec approved`. Commit on the task branch, locally, never on the default branch. If the current branch is the default one, ask once whether to create the task branch, named with the story key (`feature/PAY-1234-<slug>`, or the convention in `decisions.md`), because the implementation skill finds the Jira card by the branch; create it with `git switch -c` only on the user's yes. Never push: pushing needs the user's go-ahead for that action. Tell the user the commit hash and branch, because other worktrees see the files once they are on that branch.
 
 ### Step 9: Publish the spec to Jira
 
-Read `references/jira.md`, section "Stage 1: after the spec", and follow it. In short: read the story from the `Jira story` line, find or propose the backend subtask with the refinement text, and propose moving the story from the technical refinement status to ready for development. Show every change at once and make them only on the user's yes in this session. Without a Jira connector, hand over the text ready to paste and the steps. Set `state.md` to `ready-for-development` once the story moved, and commit the updated `state.md` the same way as Step 8.
+Read `references/jira.md`, section "Stage 1: after the spec", and follow it. In short: read the story from the `Jira story` line, find or propose the backend subtask (one per task when the spec has `## Tasks`) with the refinement text, and propose moving the story from the technical refinement status to ready for development. Show every change at once and make them only on the user's yes in this session. Without a Jira connector, hand over the text ready to paste and the steps. Set `state.md` to `ready-for-development` once the story moved, and commit the updated `state.md` the same way as Step 8.
 
 ### Step 10: Ask whether to plan
 

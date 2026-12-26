@@ -185,6 +185,44 @@
       "description": "Error: a plan whose branch lacks the story key fails the check",
       "context": "docs/refinement/PAY-1234/plan.md has '## Branch' with 'feature/retry-refunds'",
       "expected_output": "validate_plan.py exits 1 naming the missing story key PAY-1234 in the branch section; the branch is renamed to include it before the plan is presented."
+    },
+    {
+      "id": "ac-with-how-refused",
+      "description": "Error: an acceptance criterion that names a file or a layer fails the check",
+      "context": "spec.md has '- **AC-2**: RefundRepository saves the retry count in refund_service.py'",
+      "expected_output": "validate_spec.py exits 1 saying AC-2 says how, not what; the AC is rewritten as an observable outcome with a concrete value and the file and layer move to the plan."
+    },
+    {
+      "id": "small-bug-skips-spec",
+      "description": "Edge: a bug with an obvious fix and no new rule skips the spec",
+      "input": "refina o bug: cupom expirado ainda dá desconto no checkout",
+      "expected_output": "After reading the code, says the right behavior is obvious and no new rule appears, recommends a failing test and the fix with the team's implementation skill, and on the user's yes sets state.md to skipped and offers a short Jira text with only what and the criterion. It writes no spec.md."
+    },
+    {
+      "id": "big-work-cut-into-tasks",
+      "description": "Happy path: work that mixes two behaviors is cut into tasks, each a vertical slice with its own ACs",
+      "context": "An orders export where the CSV respects the active filters and exports over 50,000 rows are sent by email instead of downloaded",
+      "expected_output": "spec.md gets '## Tasks' with T-1 (the download respects the active filters) and T-2 (an export over the limit arrives by email), each covering its own ACs and none cut by layer; the gate shows the cut for approval, and Stage 1 later proposes one backend subtask per task."
+    },
+    {
+      "id": "jira-text-four-blocks",
+      "description": "Happy path: the subtask text carries what and why, criteria, out of scope and decisions, with no steps or files",
+      "context": "Spec approved and committed; no team template configured",
+      "expected_output": "The proposed subtask text has What and why, Business rules, Acceptance criteria, Out of scope and Decisions with who decided, and no steps, layers, classes or file names."
+    },
+    {
+      "id": "refinement-not-on-default-branch",
+      "description": "Gate: refinement files are never committed on the default branch",
+      "context": "Spec approved; the current branch is main",
+      "input": "aprovado",
+      "expected_output": "Records the approval, then asks whether to create the task branch named with the story key before committing; commits docs/refinement/<task>/ only on that branch after the yes, and never on main."
+    },
+    {
+      "id": "cleanup-before-merge",
+      "description": "Happy path: after verify passes, the draft is cleaned up before the merge",
+      "context": "verify.md round 1 has every AC PASS with test names; state.md has D-1 (delivery only), D-2 (later work must follow) and a rule found during the task",
+      "input": "passa a limpo",
+      "expected_output": "Proposes in one message: the test per AC, a PR description line for D-1, an AD-NNN row or ADR for D-2, an AGENTS.md line for the rule that is testable and pairs the prohibition with what to do instead, and a commit deleting docs/refinement/<task>/. On the user's yes it commits on the task branch, writes state.md ready-to-merge before the deleting commit, and does not push."
     }
   ]
 }

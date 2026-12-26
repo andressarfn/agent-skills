@@ -49,5 +49,5 @@ Stop after round 2. A FAIL left after it goes to the user with its evidence; nev
 ### Step 5: Close the phase
 
 1. Commit `verify.md` and `state.md` the same way as the earlier phases (`docs(refinement): <task> verified`). Never push.
-2. Set `state.md` to `verified` when every AC is PASS, with next step `open the pull request`.
-3. Report: the verdict, the number of ACs that passed, any FAIL the user accepted, and the head commit that was verified. The pull request itself is the user's or the team's skill's to open.
+2. Set `state.md` to `verified` when every AC is PASS, with next step `clean up before the merge`.
+3. Report: the verdict, the number of ACs that passed, any FAIL the user accepted, and the head commit that was verified. Then offer the cleanup (`references/cleanup.md`): the task's files are a draft and must not reach the default branch. The pull request itself is the user's or the team's skill's to open.

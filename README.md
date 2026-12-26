@@ -9,7 +9,7 @@ Todas as skills usam o prefixo `andy-` e têm o nome do que entregam, não da fa
 | Skill | O que faz | Para quando |
 | --- | --- | --- |
 | [`andy-ai-first-repo`](skills/andy-ai-first-repo/SKILL.md) | Prepara um repositório para agentes de IA: um `AGENTS.md` curto, com regras verificáveis e os comandos reais do projeto (lidos da configuração e do CI), e arquivos em `docs/agents/` que o agente só abre quando a tarefa precisa (progressive disclosure). Tem três modos: repositório novo (entrevista e depois escreve), repositório existente (tabela de lacunas e você escolhe o que aplicar) e gotcha (uma linha depois de um erro real). Não cria Makefile nem CLAUDE.md. | "cria o AGENTS.md", "prepara o repo para IA", "audita o AGENTS.md", "adiciona esse gotcha" |
-| [`andy-refinement`](skills/andy-refinement/SKILL.md) | Leva uma tarefa de backend do research até a verificação, em três fases com o seu ok entre elas: **spec** (o refinamento, que vai para o Jira), **plano** (fatias verticais, que fica no repositório) e, depois que a skill de implement do trabalho constrói, **verify** com um subagente sem contexto. Sem depender de PRD ou JSDR. | "refina essa tarefa", "gera a spec", "gera o plan", "roda o verify" |
+| [`andy-refinement`](skills/andy-refinement/SKILL.md) | Leva uma tarefa de backend do research até a verificação, com o seu ok entre as fases: **spec** (o refinamento, que vai para o Jira), **plano** (fatias verticais, que fica na branch), **verify** com um subagente sem contexto depois que a skill de implement do trabalho constrói, e **limpeza** antes do merge. Sem depender de PRD ou JSDR. | "refina essa tarefa", "gera a spec", "gera o plan", "roda o verify", "passa a limpo" |
 
 ## Como o fluxo funciona
 
@@ -19,36 +19,54 @@ Fase 1: research ► spec ► você aprova ► commit ► refinamento na subtask
 Fase 2: plano ► você aprova ► commit ► "movo para o backlog da sprint e atribuo?"
         ── skill de implement do trabalho constrói as fatias ──
 Fase 3: verify ► subagente sem contexto confere spec, plano e diff ► PASS ou FAIL por AC ► corrige ► commit
+Fase 4: passa a limpo ► critérios viram testes, decisões vão para o PR, ADR ou decisions.md, regras para o AGENTS.md ► apaga o rascunho
 ```
+
+Antes da spec, a skill mede o tamanho do trabalho. Bug de correção óbvia e sem regra nova pula a spec: vai direto para um teste que falha e a correção. Trabalho que não cabe num PR revisável, numa sessão, ou que junta dois comportamentos, vira mais de uma task: cada uma é uma fatia vertical que funciona sozinha, com os ACs dela, e vira uma subtask de backend. A skill propõe o corte e você aprova o corte, não os passos.
 
 A skill descobre em que fase a tarefa está pelo `state.md` da tarefa, que é o primeiro arquivo que o modelo lê para se orientar, então você chama a mesma skill em cada momento e ela continua de onde parou.
 
-Todo o estado fica em arquivos dentro do repositório do trabalho, em `docs/refinement/`, e é commitado. Assim dá para compactar a janela, abrir uma sessão nova ou trocar de worktree sem perder nada, e quando a história chega na sprint o plano de implementação já está lá para puxar:
+Todo o estado fica em arquivos dentro do repositório do trabalho, em `docs/refinement/`, commitados na branch da tarefa. Assim dá para compactar a janela, abrir uma sessão nova ou trocar de worktree sem perder nada, e quando a história chega na sprint o plano de implementação já está lá para puxar:
 
 ```
 docs/refinement/
 ├── decisions.md       # decisões que valem para as próximas tarefas (AD-001...), convenções do Jira e fontes do time
 └── <chave-da-história>/   # por exemplo PAY-1234
-    ├── spec.md        # o refinamento: problema, porquê, regras, pode/não pode, AC-1..N
+    ├── spec.md        # o refinamento: problema, porquê, regras, pode/não pode, AC-1..N e, se precisar, as tasks
     ├── state.md       # estado da tarefa: fase, próximo passo, chaves do Jira, commit do plano e decisões dela (D-1...)
     ├── plan.md        # rascunho do plano da skill de implement: fatias, camadas, branch, testes e PR
     └── verify.md      # PASS ou FAIL por AC com a evidência, por rodada
 ```
+
+### O que é commitado e o que não
+
+A spec é rascunho: vale enquanto o trabalho dura e não chega na main.
+
+| Quando | Onde | O quê |
+| --- | --- | --- |
+| Durante o trabalho | branch da tarefa, com a chave da história | `state.md`, `spec.md`, `plan.md` e `verify.md`, um commit por aprovação |
+| Antes do merge | branch da tarefa | a limpeza: critérios viram testes, decisões da entrega vão para a descrição do PR, decisões que ficam vão para um ADR ou para o `decisions.md`, regras vão para o `AGENTS.md`, e a pasta da tarefa é apagada |
+| Na main | depois do merge | código, testes, `docs/refinement/decisions.md`, ADRs e as linhas novas do `AGENTS.md`; nunca o rascunho |
+| Nunca commitado | Jira | o refinamento fica guardado na subtask de backend |
+
+Uma spec velha na main não quebra nada, mas vira contexto errado para o próximo agente. Por isso a skill commita o que dura, não o rascunho.
 
 A estrutura segue a da [tlc-spec-lean](https://github.com/tech-leads-club/agent-skills), com uma diferença: além do `decisions.md` do repositório todo, com as decisões que as próximas tarefas precisam seguir, cada tarefa tem o próprio `state.md` com o estado e as decisões dela.
 
 Regras principais:
 
 - **Portões humanos:** a spec e o plano só valem com a linha `**Approved**: AAAA-MM-DD - user: "suas palavras"`. A skill nunca escreve essa linha sem você aprovar, e não planeja com a spec em rascunho.
-- **Critérios de aceite verificáveis:** cada AC é um resultado observável com um valor concreto. "Funciona corretamente" não passa no check.
+- **Critérios de aceite verificáveis:** cada AC é um resultado observável com um valor concreto. "Funciona corretamente" não passa no check, e AC que cita arquivo, camada ou classe também não: o como fica no plano.
 - **Fatias verticais:** cada fatia entrega algo que dá para ver funcionando, de ponta a ponta. Fatia por camada ("migrations", "frontend") é proibida.
 - **Testes:** a regra é "todo comportamento novo bem testado"; a spec diz qual comportamento, não quais testes.
-- **Commits:** a cada aprovação, a skill commita só os arquivos de `docs/refinement/<tarefa>/`, no branch atual. Ela nunca faz push sem você pedir. Outras worktrees enxergam os arquivos quando estão nesse branch ou depois do merge.
-- **Jira:** no começo a skill pergunta se a história já existe e guarda a chave. A spec é o refinamento: com ela aprovada, a skill cria (ou atualiza) a subtask de backend e, se a história estiver em Refinamento técnico, move para Pronto para desenvolvimento. Com o plano aprovado, ela acrescenta na subtask de backend um link para o plano (o caminho `docs/refinement/<chave>/plan.md`, o branch e o commit), pergunta se é para mover a história para o backlog da sprint e atribui a história e as subtasks sem responsável. O plano em si fica no repositório, e a subtask de front não é tocada. Como o commit é local, a implement só enxerga o plano depois que você faz push do branch.
+- **Commits:** a cada aprovação, a skill commita só os arquivos de `docs/refinement/<tarefa>/`, na branch da tarefa e nunca na main. Se você estiver na main, ela pergunta antes de criar a branch com a chave da história. Ela nunca faz push sem você pedir. Outras worktrees enxergam os arquivos quando estão nessa branch.
+- **Como a task é escrita:** o quê e o porquê são seus, o como é do modelo. A subtask leva quatro blocos: o quê e o porquê, os critérios para conferir, o que fica fora de escopo e as decisões (com quem decidiu). Nada de passos, camadas ou arquivos.
+- **Jira:** no começo a skill pergunta se a história já existe e guarda a chave. A spec é o refinamento: com ela aprovada, a skill cria (ou atualiza) a subtask de backend, uma por task quando há mais de uma, e, se a história estiver em Refinamento técnico, move para Pronto para desenvolvimento. Com o plano aprovado, ela acrescenta na subtask de backend um link para o plano (o caminho `docs/refinement/<chave>/plan.md`, o branch e o commit), pergunta se é para mover a história para o backlog da sprint e atribui a história e as subtasks sem responsável. O plano em si fica no repositório, e a subtask de front não é tocada. Como o commit é local, a implement só enxerga o plano depois que você faz push do branch.
 - **Seu sim antes de cada mudança no Jira:** a skill mostra todas as mudanças de uma vez e só faz com o seu sim naquele momento. Sem conector do Jira, entrega o texto pronto para colar e os passos. As convenções do time (nomes das colunas, transições, quem recebe) ficam em `docs/refinement/decisions.md`.
 - **Alinhada com a skill de implement do time:** a skill lê por completo os docs de arquitetura do repositório antes da spec e do plano, e registra quais leu na linha "Docs read". O refinamento vai para a subtask no formato do template de story do time, com contrato e regras de validação, para a implement usar como spec principal. O plan.md sai como rascunho do plano dela: casos de uso, camadas, branch com a chave da história (é por ela que a implement acha o card), mudanças de dados, testes e esboço do PR. A história nunca passa do backlog da sprint: Em desenvolvimento e Code review ficam com as skills de implement e de PR.
 - **Nada interno neste repositório:** os caminhos do template de story, dos docs de arquitetura e os nomes dos status ficam em `docs/refinement/decisions.md`, no repositório do trabalho. A skill pergunta uma vez e guarda lá.
 - **Verify independente:** quem confere não é quem fez. Um subagente que não viu a implementação recebe a spec, o plano e o diff desde o commit do plano, e dá PASS ou FAIL para cada AC com a evidência (o teste ou a sonda que mostrou o resultado). FAIL é corrigido com teste, com o seu ok, e vai para uma segunda rodada com um subagente novo. São no máximo duas rodadas; o que sobrar fica com você.
+- **Regras para o AGENTS.md:** uma regra descoberta na tarefa vira uma linha curta e testável, e cada "nunca" vem com o que fazer no lugar, porque só proibição deixa o agente travado.
 
 ## Repositório IA first
 
@@ -119,7 +137,7 @@ skills/
 │   └── evals/         # cases.json
 └── andy-refinement/
     ├── SKILL.md       # fases, roteamento pelo state.md e regras
-    ├── references/    # spec.md, plan.md, verify.md (uma por fase), memory.md, jira.md, vertical-slices.md
+    ├── references/    # spec.md, plan.md, verify.md, cleanup.md (uma por fase), memory.md, jira.md, vertical-slices.md
     ├── assets/        # templates de spec, plan, verify, state e decisions
     ├── scripts/       # validate_spec.py, validate_plan.py, validate_verify.py
     └── evals/         # cases.json

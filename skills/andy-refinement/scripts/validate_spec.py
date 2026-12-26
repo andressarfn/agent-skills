@@ -54,10 +54,29 @@ VAGUE_TERMS = [
     "a definir",
 ]
 
+# An acceptance criterion says what must be observable, never where the code goes.
+CODE_FILE = re.compile(r"\b[\w./-]+\.(py|ts|tsx|js|jsx|java|kt|go|rb|cs|php|sql|scala|rs|swift|vue)\b", re.IGNORECASE)
+LAYER_TERMS = [
+    "controller",
+    "repository",
+    "use case",
+    "usecase",
+    "adapter",
+    "mapper",
+    "dao",
+    "migration",
+    "service class",
+    "domain layer",
+    "camada",
+]
+CLASS_NAME = re.compile(r"\b[A-Z][A-Za-z]*(Controller|Repository|Service|Adapter|Mapper|UseCase|Dao|Handler)\b")
+TASK_LINE = re.compile(r"^\s*[-*]\s*\**\s*T-(\d+)\s*\**\s*:\s*(.*)$")
+AC_ID = re.compile(r"AC-(\d+)")
+
 AC_LINE = re.compile(r"^\s*[-*]\s*\**\s*AC-(\d+)\s*\**\s*:\s*\**\s*(.*)$")
 APPROVED_LINE = re.compile(r"^\*\*Approved\*\*:\s*\d{4}-\d{2}-\d{2}\s*-\s*user:\s*\".+\"\s*$")
 STATUS_DRAFT = re.compile(r"^\*\*Status\*\*:\s*draft\s*$", re.IGNORECASE)
-PLACEHOLDERS = ["TASK TITLE", "CONDITION, then OBSERVABLE OUTCOME", "A rule that must always hold."]
+PLACEHOLDERS = ["TASK TITLE", "CONDITION, then OBSERVABLE OUTCOME", "A rule that must always hold.", "Outcome someone can watch."]
 
 
 def split_sections(text: str) -> dict[str, str]:
@@ -93,6 +112,42 @@ def find_vague(text: str) -> list[str]:
         if re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", lowered):
             found.append(term)
     return found
+
+
+def find_how(text: str) -> list[str]:
+    hits = [m.group(0) for m in CODE_FILE.finditer(text)]
+    hits += [m.group(0) for m in CLASS_NAME.finditer(text)]
+    lowered = text.lower()
+    hits += [term for term in LAYER_TERMS if re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", lowered)]
+    return hits
+
+
+def check_tasks(body: str, ac_numbers: list[int], errors: list[str]) -> None:
+    tasks = []
+    for line in body.splitlines():
+        match = TASK_LINE.match(line)
+        if match:
+            tasks.append((int(match.group(1)), {int(n) for n in AC_ID.findall(match.group(2))}))
+    if not tasks:
+        errors.append("section '## Tasks' has no task; write '- **T-1**: <outcome>. Covers: AC-1, AC-2', or delete the section when the work is one task")
+        return
+    numbers = [number for number, _ in tasks]
+    if numbers != list(range(1, len(tasks) + 1)):
+        errors.append(f"task numbering is not sequential from T-1: found {numbers}")
+    seen: dict[int, int] = {}
+    for number, ids in tasks:
+        if not ids:
+            errors.append(f"T-{number} covers no AC; each task closes its own acceptance criteria")
+        for ac in sorted(ids):
+            if ac not in ac_numbers:
+                errors.append(f"T-{number} covers AC-{ac}, which is not in the spec")
+            elif ac in seen:
+                errors.append(f"AC-{ac} is in T-{seen[ac]} and T-{number}; each AC belongs to one task")
+            else:
+                seen[ac] = number
+    for ac in ac_numbers:
+        if ac not in seen:
+            errors.append(f"AC-{ac} is not in any task under '## Tasks'")
 
 
 def check(task_dir: Path, require_approved: bool) -> tuple[int, list[str], list[str]]:
@@ -137,6 +192,12 @@ def check(task_dir: Path, require_approved: bool) -> tuple[int, list[str], list[
         vague = find_vague(body)
         if vague:
             errors.append(f"AC-{number} uses vague wording ({', '.join(vague)}); state one observable outcome with a concrete value")
+        how = find_how(body)
+        if how:
+            errors.append(f"AC-{number} says how, not what ({', '.join(how)}); describe the observable outcome and leave files and layers to the plan")
+
+    if "Tasks" in sections:
+        check_tasks(sections["Tasks"], numbers, errors)
 
     open_questions = sections.get("Open questions", "").strip()
     items = [line for line in open_questions.splitlines() if line.strip().startswith(("-", "*"))]

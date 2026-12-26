@@ -27,7 +27,7 @@ A slice is one outcome someone can watch: a request that now returns the new fie
 - Preparation that proves nothing alone (a nullable column, a client with no caller) belongs inside the first slice that uses it, not in a slice of its own.
 - Order slices so each one leaves the product working. The first slice is the thinnest path that proves the core AC.
 - Each slice lists the ACs it covers. Every AC in the spec is covered by at least one slice.
-- Default to one plan. Split into separate task folders only when a piece cannot land before another without breaking production, or waits on someone else.
+- One plan per story. When the spec has `## Tasks`, every slice belongs to one task: start its `Covers` line with the task id (`T-1: AC-1, AC-2`), and keep the slices of a task together, so each task can be built and reviewed on its own.
 
 When a planning choice has more than one defensible answer and is hard to reverse (a migration strategy, a public contract), ask the user, add the answer as a `D-N` entry in the task's `state.md`, list it in the plan's `## Risks`, and append it to `docs/refinement/decisions.md` as an `AD-NNN` row when later tasks must follow it. Choices that are easy to change in the diff (names, placement inside the conventions) stay with the builder.
 
@@ -47,7 +47,7 @@ Then fill the sections the team's implementation skill uses as the draft of its 
 - **Docs read**: every architecture doc read in Step 2. The plan is not presented without this line.
 - **Use cases and components**: the use cases, classes or handlers to add or change, by layer.
 - **Layers affected**: each layer the slices touch, following the architecture docs.
-- **Branch**: the proposed branch name, following the repository's convention and containing the Jira story key (`feature/PAY-1234-retry-refunds`), because the implementation skill finds the card by the branch. The check fails when the task folder is a story key and the branch section does not contain it.
+- **Branch**: the task branch the spec was committed on, following the repository's convention and containing the Jira story key (`feature/PAY-1234-retry-refunds`), because the implementation skill finds the card by the branch. The check fails when the task folder is a story key and the branch section does not contain it.
 - **Data changes**: migrations, new or changed queries and how each query plan will be checked, or `none`.
 - **Tests outline**: the behaviors to prove per slice and the kind of test (unit, integration).
 - **PR outline**: the title and the sections of the pull request description.
@@ -70,7 +70,7 @@ Only when the user approves in their own words, replace the `**Status**: draft` 
 
 ### Step 7: Commit the plan
 
-Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/decisions.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> plan approved`. Commit on the current branch, locally. Never push: pushing needs the user's go-ahead for that action. Tell the user the commit hash and branch, because other worktrees see the plan once they are on that branch or it is merged. Write that hash on the `Plan commit` line of `state.md`: the verify phase diffs the implementation from it.
+Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/decisions.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> plan approved`. Commit on the task branch, locally, never on the default branch; it is the branch the spec phase created, and the plan's `## Branch` names it. Never push: pushing needs the user's go-ahead for that action. Tell the user the commit hash and branch, because other worktrees see the plan once they are on that branch. Write that hash on the `Plan commit` line of `state.md`: the verify phase diffs the implementation from it.
 
 ### Step 8: Point the subtask to the plan and move the story to the sprint backlog
 

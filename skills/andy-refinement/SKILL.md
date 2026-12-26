@@ -1,35 +1,35 @@
 ---
 name: andy-refinement
-description: Runs the work team's refinement flow for a backend task in three phases, routed by each task's state.md in docs/refinement. Spec researches the task and writes spec.md with business rules and numbered verifiable acceptance criteria, stops for approval, commits it, writes it to the backend Jira subtask and moves the story to ready for development. Plan writes plan.md in vertical slices, stops for approval, commits it, links it on the backend subtask and offers the sprint backlog. Verify runs after the team's implementation skill, with a fresh subagent that checks the diff against the spec and writes verify.md with PASS or FAIL per AC. Every Jira change waits for the user's yes. Use when the user says "faz o research", "refina essa tarefa", "gera a spec", "gera o plan", "roda o verify", "research this task" or "refinamento técnico". Do NOT use for personal projects (use tlc-spec-lean), to implement the slices, to create Jira stories, or when refinement must come from a PRD or JSDR pipeline.
+description: Runs the work team's refinement flow for a backend task, routed by each task's state.md in docs/refinement. Spec researches the task, sizes it, writes spec.md with rules and observable numbered acceptance criteria, stops for approval and writes the refinement to the backend Jira subtask as what, criteria, out of scope and decisions. Plan writes plan.md in vertical slices, stops for approval, links it on the subtask and offers the sprint backlog. Verify runs after implementation, with a fresh subagent checking the diff against the spec. Cleanup moves what lasts to tests, the PR, ADRs and AGENTS.md and deletes the draft. Drafts are committed only on the task branch, and every Jira change waits for the user's yes. Use when the user says "faz o research", "refina essa tarefa", "gera a spec", "gera o plan", "roda o verify", "passa a limpo" or "refinamento técnico". Do NOT use for personal projects (use tlc-spec-lean), to implement, to create Jira stories, or when refinement must come from a PRD or JSDR pipeline.
 license: CC-BY-4.0
 metadata:
   author: Andressa Ribeiro - github.com/andressarfn
-  version: 3.1.0
+  version: 3.2.0
 ---
 
 # Andy Refinement
 
-Refine before anyone builds. Plan the path. Have someone who did not build it check. Structure based on tlc-spec-lean (Tech Leads Club), adapted to the work team's Jira flow.
+Refine before anyone builds. Plan the path. Have someone who did not build it check. Keep only what lasts. Structure based on tlc-spec-lean (Tech Leads Club), adapted to the work team's Jira flow.
 
 ## Purpose
 
-Turn a backend work task into an approved spec (the refinement the team reads in Jira), an approved plan (the implementation path, kept next to the code) and, after the team's implementation skill builds it, an independent verification, with a human gate between every phase and a `state.md` per task that tells the model where it stands.
+Turn a backend work task into an approved spec (the refinement the team reads in Jira), an approved plan (the implementation path, kept next to the code) and, after the team's implementation skill builds it, an independent verification, then a cleanup that keeps only what lasts on the default branch, with a human gate between every phase and a `state.md` per task that tells the model where it stands.
 
 ## Overview
 
 ```
-┌──────┐   ┌──────┐   ┌──────────────────────────┐   ┌────────┐
-│ SPEC │ → │ PLAN │ → │ IMPLEMENT (team's skill) │ → │ VERIFY │
-└──────┘   └──────┘   └──────────────────────────┘   └────────┘
- gate,       gate,                                    fresh sub-agent,
- commit,     commit,                                  PASS or FAIL per AC,
- Jira:       Jira:                                    one fix round
- subtask +   sprint
- ready for   backlog
- development
+┌──────┐   ┌──────┐   ┌──────────────────────────┐   ┌────────┐   ┌──────────┐
+│ SPEC │ → │ PLAN │ → │ IMPLEMENT (team's skill) │ → │ VERIFY │ → │ CLEAN UP │
+└──────┘   └──────┘   └──────────────────────────┘   └────────┘   └──────────┘
+ gate,       gate,                                    fresh        tests, PR,
+ commit,     commit,                                  sub-agent,   ADR, AGENTS.md;
+ Jira:       Jira:                                    PASS or      draft deleted
+ subtask +   plan link +                              FAIL per AC  before merge
+ ready for   sprint
+ development backlog
 ```
 
-Most rework starts before the code: a product decision nobody asked, an acceptance criterion no run can settle, a plan cut by layer, a completion claim nobody checked. So the budget goes into one spec the user approves (the refinement the team reads in Jira), one plan the user approves (the implementation path, kept next to the code), and one reader who did not write the code.
+Most rework starts before the code: a product decision nobody asked, an acceptance criterion no run can settle, a plan cut by layer, a completion claim nobody checked, an old spec left behind as wrong context. So the budget goes into one spec the user approves (the refinement the team reads in Jira), one plan the user approves (the implementation path, kept next to the code), and one reader who did not write the code.
 
 ## Rules
 
@@ -37,10 +37,10 @@ These hold even if no reference file is read.
 
 1. **Route by the task's `state.md`.** It is the first file read in every session: phase, next step, Jira keys, plan commit and the task's decisions. Then read the task's other files and `docs/refinement/decisions.md` before acting, and continue from the phase they show ([memory.md](references/memory.md)). Never start a second folder for a task, and never redo an approved phase.
 2. **Every gray area is asked before the spec is presented**, with your recommendation. An assumption saves no question. Answers are not the approval: the spec that holds them is presented again. Each approval is written as `**Approved**: YYYY-MM-DD - user: "their words"` in `spec.md` and `plan.md` - never one the user did not give.
-3. **Criteria are observable.** Each `AC-N` is one outcome with a concrete value that one run settles. "Works properly" is not a criterion.
-4. **Slices are vertical.** Each slice is an outcome someone can watch, end to end, listing the ACs it closes; never one layer for every slice first ([vertical-slices.md](references/vertical-slices.md)).
-5. **Every Jira change waits for the user's yes in this session**, after the full list is shown. An approval of the spec or the plan is not a yes to Jira. The spec is the refinement that goes to Jira, in the team's story template when one is configured; the plan stays in the repository and the backend subtask gets a pointer to it. The story never moves past the sprint backlog: later statuses belong to the team's implementation and pull request skills ([jira.md](references/jira.md)).
-6. **An approval authorizes local commits of `docs/refinement/` only.** Name the paths; `git push` and anything outside `docs/refinement/` need an explicit go-ahead for that action.
+3. **Criteria are observable, and say what, never how.** Each `AC-N` is one outcome with a concrete value that one run settles. "Works properly" is not a criterion, and neither is one that names a file, a layer or a class: the how belongs to the plan.
+4. **Tasks and slices are vertical.** Size the work first: a small fix with no new rule skips the spec; work that does not fit one reviewable pull request or one session, or mixes two behaviors, becomes more than one task, each a backend subtask that works alone with its own ACs. You propose the cut; the user approves the cut, not the steps. Each slice is an outcome someone can watch, end to end; never one layer first ([vertical-slices.md](references/vertical-slices.md)).
+5. **Every Jira change waits for the user's yes in this session**, after the full list is shown. An approval of the spec or the plan is not a yes to Jira. The spec is the refinement that goes to Jira, in four blocks (what and why, acceptance criteria, out of scope, decisions) inside the team's story template when one is configured, and never steps or files; the plan stays in the repository and the backend subtask gets a pointer to it. The story never moves past the sprint backlog: later statuses belong to the team's implementation and pull request skills ([jira.md](references/jira.md)).
+6. **The task folder is a draft, committed only on the task branch.** An approval authorizes local commits of `docs/refinement/` on the branch named with the story key, never on the default branch; creating that branch, `git push` and anything outside `docs/refinement/` need an explicit go-ahead. Before the merge, the cleanup moves what lasts to its durable home and deletes the folder ([cleanup.md](references/cleanup.md)).
 7. **The verifier is a fresh sub-agent, never the author.** It gets the spec, the plan, the commit range and a fixed prompt, and a PASS names the test or probe that showed it ([verify.md](references/verify.md)).
 8. **Read the team's architecture docs completely** before writing the spec and the plan, when `decisions.md` names them, and list them on the `**Docs read**:` line of both. The plan is a draft for the implementation skill's own plan: use cases, layers, branch, data changes, tests and PR outline.
 9. **The files hold the run; the chat does not survive a compaction.** Each answer and decision of the task goes into its `state.md` `## Decisions` in the turn it arrives; a decision later tasks must follow goes into `decisions.md` as `AD-NNN` when it is made; the status lines of `state.md` change at every phase.
@@ -57,7 +57,14 @@ docs/refinement/
     └── verify.md               # the verifier's PASS or FAIL per AC with evidence, per round
 ```
 
-Everything is committed in the work repository, so any worktree and any later session can read it.
+What is committed, and where:
+
+| When | Where | What |
+| --- | --- | --- |
+| During the work | the task branch | `state.md`, `spec.md`, `plan.md`, `verify.md`, one commit per gate; any worktree on that branch and any later session read them |
+| Before the merge | the task branch | the cleanup: criteria are tests, delivery decisions go to the PR description, lasting decisions to an ADR or `decisions.md`, rules to `AGENTS.md`, and the task folder is deleted |
+| On the default branch | after the merge | code, tests, `docs/refinement/decisions.md`, ADRs and `AGENTS.md` lines; never the draft |
+| Never committed | Jira | the refinement lives on the backend subtask; it is persisted there |
 
 ## Phases
 
@@ -66,6 +73,7 @@ Everything is committed in the work repository, so any worktree and any later se
 | Spec | research, gray areas asked, spec.md checked; then the gate, a commit, the backend subtask and the move to ready for development | [spec.md](references/spec.md) |
 | Plan | vertical slices in plan.md, checked; then the gate, a commit, the plan pointer on the subtask and the offer to move to the sprint backlog | [plan.md](references/plan.md) |
 | Verify | after implementation: a fresh sub-agent's verdict per AC in verify.md, one fix round, then the report | [verify.md](references/verify.md) |
+| Clean up | before the merge: what lasts moves to tests, the PR, ADRs, `decisions.md` and `AGENTS.md`; the task folder is deleted | [cleanup.md](references/cleanup.md) |
 
 Where `state.md` puts you - the first row that holds:
 
@@ -78,7 +86,9 @@ Where `state.md` puts you - the first row that holds:
 | `plan-approved`, `in-sprint-backlog` | offer the sprint move if not done; otherwise wait for the implementation |
 | `implementing`, or the user says the slices are done | the verify phase |
 | `verifying` | the open verify round |
-| `verified` | report the verdict; nothing is left here |
+| `skipped` | nothing here; the fix goes straight to the team's implementation skill |
+| `verified`, `cleaning-up` | the cleanup phase |
+| `ready-to-merge` | nothing is left here; the merge is the user's or the team's |
 
 Decisions, answers and resuming: [memory.md](references/memory.md).
 
@@ -116,19 +126,20 @@ Resolve `<skill-dir>` as the directory containing this `SKILL.md` and run `pytho
 | Needs | For | Without it |
 | --- | --- | --- |
 | Python 3.8+ (standard library only) | the scripts | read the templates in `assets/` against your files by hand, and say the checks did not run |
-| git | commits, the plan commit, the verify diff | keep the files, and say nothing was committed |
+| git | the task branch, commits, the verify diff, the cleanup | keep the files, and say nothing was committed |
 | a Jira or Atlassian connector | the subtask, the moves and the assignments | hand over the text ready to paste and the moves as manual steps |
 | sub-agents | the verifier | ask the user to run the verifier prompt in a new session, and mark the round `self-verified` |
 
 ## Output
 
-Produce the artifact; do not narrate the phase. When you stop, lead with the verdict: at a gate, the ACs or slices one line each, the questions that block with your recommendation, then the defaults the user may correct; at a Jira stop, the exact list of changes; after verify, the verdict per AC and the head commit checked. Section headings stay in English; prose follows the user; identifiers are never translated.
+Produce the artifact; do not narrate the phase. When you stop, lead with the verdict: at a gate, the ACs or slices one line each, the questions that block with your recommendation, then the defaults the user may correct; at a Jira stop, the exact list of changes; after verify, the verdict per AC and the head commit checked; at the cleanup, what moves where and what is deleted. Section headings stay in English; prose follows the user; identifiers are never translated.
 
 ## When to Use
 
 - "Refina essa tarefa" / "faz o research e gera a spec dessa história"
 - "Gera o plan" for a task whose spec is approved
 - "Já implementei, roda o verify" after the team's implementation skill
+- "Passa a limpo" before the pull request is merged
 - Resuming any of these after a compaction or in another worktree
 
 Not for personal projects (use `tlc-spec-lean`), implementing the slices (the team's implementation skill does it from `plan.md`), creating Jira stories, or refinement that must come from a PRD or JSDR pipeline.
@@ -138,15 +149,21 @@ Not for personal projects (use `tlc-spec-lean`), implementing the slices (the te
 | Situation | What to do |
 | --- | --- |
 | Story in Refinamento técnico, no subtasks | Spec phase; after the gate, propose the backend subtask with the refinement and the move to Pronto para desenvolvimento |
+| Bug with an obvious fix and no new rule | Say the spec can be skipped; on yes, a failing test and the fix go to the team's implementation skill |
+| Work too big for one reviewable pull request | Propose the task cut in `## Tasks`; after the gate, one backend subtask per task |
+| Refinement on the default branch | Ask to create the task branch with the story key before the first commit |
 | Plan asked on a draft spec | Stop; present the spec for approval first |
 | User wants the plan in Jira | The subtask already gets a pointer to `docs/refinement/<task>/plan.md` after the plan gate; the plan itself stays next to the code |
 | Verify finds a FAIL | Show it with evidence, fix on the user's yes with a test, run round 2 with a new sub-agent |
 | No Jira connector | Commit as usual; hand over the Jira text ready to paste and the moves as manual steps |
 | New session or another worktree | Read the task's `state.md` first and continue from its phase |
+| Pull request about to be merged | Cleanup phase: tests, PR description, ADR or `decisions.md`, `AGENTS.md`, then delete the task folder |
 
 ## Best Practices
 
 - **The spec is the refinement; the plan is the path.** Jira gets the spec and a pointer to the plan; the plan stays next to the code.
+- **What and why are the user's; the how is the model's.** The Jira text holds what, the criteria, out of scope and decisions; steps and files live in the plan.
+- **Commit what lasts, not the draft.** The task folder stays on the task branch and is deleted before the merge.
 - **One term per concept.** Pick one name for each thing in the spec and use it in the plan and in Jira.
 - **Keep `state.md` true.** A stale phase sends the next session to the wrong step; update it before you stop.
 - **Evidence or it did not pass.** A PASS in `verify.md` names the test or probe that showed it.
@@ -166,7 +183,7 @@ Result: the user sees AC-1..AC-4 and two questions with recommendations. Nothing
 
 User says: "aprovado, pode seguir"
 
-Actions: write the approval line, commit the task folder, read PAY-1234 (Refinamento técnico, no backend subtask) and ask: "Can I create [BE] Retry failed refunds under PAY-1234 with this refinement and move PAY-1234 to Pronto para desenvolvimento?" On "pode", make both changes, read them back, then ask whether to make the plan now.
+Actions: write the approval line, create `feature/PAY-1234-retry-refunds` on the user's yes, commit the task folder there, read PAY-1234 (Refinamento técnico, no backend subtask) and ask: "Can I create [BE] Retry failed refunds under PAY-1234 with this refinement (what and why, AC-1..AC-4, out of scope, decisions) and move PAY-1234 to Pronto para desenvolvimento?" On "pode", make both changes, read them back, then ask whether to make the plan now.
 
 Result: the story is ready for development with the refinement on its backend subtask, and the plan is offered.
 
@@ -176,11 +193,11 @@ User says: "implementei as fatias, roda o verify"
 
 Actions: `state.md` says `in-sprint-backlog` with a plan commit. Check there are commits after it and a clean tree, dispatch a fresh sub-agent with spec.md, plan.md, the base and head commits and the fixed prompt, write `verify.md` round 1, run `validate_verify.py`.
 
-Result: AC-1, AC-2 and AC-4 PASS with test names; AC-3 FAIL because the retry limit is 5, not 3. The agent proposes the fix and waits for the user's yes.
+Result: AC-1, AC-2 and AC-4 PASS with test names; AC-3 FAIL because the retry limit is 5, not 3. The agent proposes the fix and waits for the user's yes. After round 2 passes, it offers the cleanup: AC tests confirmed, the PR description, one `AD-NNN` row, one `AGENTS.md` line and the commit that deletes the task folder.
 
 ## Troubleshooting
 
-**A validate script fails** — read the message: AC numbering, vague wording, a missing section, a missing approval line, an AC no slice covers. Fix it and rerun; never edit the script to pass.
+**A validate script fails** — read the message: AC numbering, vague wording, an AC that names a file or layer, an AC in no task, a missing section, a missing approval line, an AC no slice covers. Fix it and rerun; never edit the script to pass.
 
 **validate_verify.py: AC-N has no row** — the verifier skipped a criterion. Ask a fresh sub-agent for that AC; never fill the row yourself.
 
@@ -190,7 +207,7 @@ Result: AC-1, AC-2 and AC-4 PASS with test names; AC-3 FAIL because the retry li
 
 ## Resources
 
-- `references/spec.md`, `references/plan.md`, `references/verify.md` — each phase step by step. Read the one the routing table points to, to the end, before acting.
+- `references/spec.md`, `references/plan.md`, `references/verify.md`, `references/cleanup.md` — each phase step by step. Read the one the routing table points to, to the end, before acting.
 - `references/memory.md` — the task's `state.md` (status lines, phases, decisions), `decisions.md`, and resuming.
 - `references/jira.md` — the two Jira stages and the refinement template. Read it before any Jira call.
 - `references/vertical-slices.md` — vertical versus horizontal slices. Read it when a slice feels like a layer.

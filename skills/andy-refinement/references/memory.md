@@ -18,7 +18,7 @@ Write each fact once, in its place. Every other file names it by its ID.
 
 ## The task's `state.md`
 
-The first file the model reads to orient itself in a task. Create it from `assets/state-template.md` when the task folder is created, and commit it with the rest of the folder at each gate.
+The first file the model reads to orient itself in a task. Create it from `assets/state-template.md` when the task folder is created, and commit it with the rest of the folder at each gate, on the task branch. Like the whole task folder, it is a draft that the cleanup phase deletes before the merge; the branch history keeps it.
 
 ```markdown
 # State: PAY-1234
@@ -47,6 +47,7 @@ The first file the model reads to orient itself in a task. Create it from `asset
 | Phase | Meaning | Written in |
 | --- | --- | --- |
 | `research` | Reading sources and asking gray areas | spec |
+| `skipped` | The size check found no spec is needed; the user agreed | spec |
 | `spec-awaiting-approval` | spec.md passes the check; waiting for the user | spec |
 | `spec-approved` | Approval line recorded in spec.md and committed | spec |
 | `ready-for-development` | Refinement on the backend subtask, story moved to ready for development | spec |
@@ -56,12 +57,14 @@ The first file the model reads to orient itself in a task. Create it from `asset
 | `implementing` | Slices being built, one commit each | team's implementation skill |
 | `verifying` | A fresh subagent checks the diff against spec and plan; FAILs being fixed | verify |
 | `verified` | verify.md has every AC PASS at the recorded head commit | verify |
+| `cleaning-up` | Durable parts moving to tests, the PR description, ADRs, `decisions.md` and `AGENTS.md` | cleanup |
+| `ready-to-merge` | Durable parts committed; the task folder is deleted in the next commit | cleanup |
 
 Always update `Last updated` and `Next step`. Set `Blocked on` to the question or person when the task cannot move. `Jira story` holds the story key the user gave (`PAY-1234`) or `none`. `Jira subtask` holds the backend subtask key once Stage 1 creates or finds it. `Plan commit` holds the commit that recorded the plan approval; the verify phase diffs from it.
 
 ## `docs/refinement/decisions.md`
 
-One file for the whole work repository, committed with the rest of `docs/refinement/`. Create it from `assets/decisions-template.md` the first time a cross-task decision, a Jira convention or a team source needs a home. Team-specific names and paths live only here, in the work repository, never in the skill.
+One file for the whole work repository. It is the only file under `docs/refinement/` that reaches the default branch: changed on a task branch, it merges with the code. Create it from `assets/decisions-template.md` the first time a cross-task decision, a Jira convention or a team source needs a home. Team-specific names and paths live only here, in the work repository, never in the skill.
 
 ```markdown
 ## Decisions
