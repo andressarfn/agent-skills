@@ -53,23 +53,24 @@
     },
     {
       "id": "jira-proposal-before-write",
-      "description": "Happy path: after plan approval, every Jira change is listed before any write",
+      "description": "Happy path: after plan approval, the only Jira step is the sprint move, asked before any write",
       "context": "plan.md approved and committed; progress.md has Jira story PAY-1234 in 'Pronto para desenvolvimento', no assignee, and backend subtask PAY-1240 with the Stage 1 refinement",
       "input": "aprovado o plano",
-      "expected_output": "Records the plan approval, commits docs/refinement/<task>/, reads PAY-1234 and PAY-1240, and shows one list: add the Technical plan and Risks to PAY-1240 keeping the Stage 1 text, move PAY-1234 to the sprint backlog, assign PAY-1234 and PAY-1240. Asks one question and makes no Jira change before the user's yes."
+      "expected_output": "Records the plan approval, commits docs/refinement/<task>/, reads PAY-1234 and its subtasks, and asks one question: move PAY-1234 to the sprint backlog and assign PAY-1234 and PAY-1240. It does not propose any change to a subtask description and makes no Jira change before the user's yes."
     },
     {
       "id": "jira-write-on-yes",
       "description": "Happy path: on the user's yes the changes are made in order and read back",
-      "context": "The Stage 2 list of 3 Jira changes for PAY-1234 was shown in this session",
+      "context": "The question to move PAY-1234 to the sprint backlog and assign it and PAY-1240 was asked in this session",
       "input": "pode",
-      "expected_output": "Updates PAY-1240, assigns the story and subtask, moves the story last, reads each item back, sets progress.md to in-sprint-backlog and commits it, and reports the new status and the assignees. The front-end subtask is unchanged."
+      "expected_output": "Assigns the story and subtask, moves the story last, reads each item back, sets progress.md to in-sprint-backlog and commits it, and reports the new status and the assignees. No subtask description changes."
     },
     {
-      "id": "jira-existing-backend-subtask",
-      "description": "Edge: no backend subtask exists because Stage 1 was skipped",
-      "context": "PAY-1234 has no backend subtask and progress.md has no Jira subtask key",
-      "expected_output": "Proposes creating the backend subtask with the full refinement, Stage 1 and Stage 2 together, and does not touch the front-end subtask."
+      "id": "plan-not-written-to-jira",
+      "description": "Edge: the user asks to put the plan in the Jira subtask",
+      "context": "Plan approved; backend subtask PAY-1240 holds the Stage 1 refinement",
+      "expected_output": "Explains that the plan stays in docs/refinement/<task>/plan.md and the Jira refinement comes from the spec, and does not change the subtask unless the user insists after that answer.",
+      "input": "coloca o plano na subtask também"
     },
     {
       "id": "jira-unapproved-plan",
@@ -82,7 +83,7 @@
       "id": "jira-no-connector",
       "description": "Error: without a Jira connector the refinement is handed over as text",
       "context": "No Jira or Atlassian tool is available in the session",
-      "expected_output": "Gives the refinement in a code block ready to paste and the subtask, assignment and move as manual steps; keeps progress.md at plan-approved; does not try a browser or hand-written API calls."
+      "expected_output": "Gives the sprint move and the assignments as manual steps; keeps progress.md at plan-approved; does not try a browser or hand-written API calls."
     }
   ]
 }

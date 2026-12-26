@@ -1,6 +1,6 @@
 # Publishing the refinement to Jira
 
-The same file ships with `andy-spec-builder` and `andy-plan-builder`. Stage 1 runs at the end of `andy-spec-builder`, Stage 2 at the end of `andy-plan-builder`. Both cover the backend technical refinement only. Front-end subtasks and story creation are out of scope.
+The same file ships with `andy-spec-builder` and `andy-plan-builder`. Stage 1 runs at the end of `andy-spec-builder`, Stage 2 at the end of `andy-plan-builder`. Stage 1 writes the backend technical refinement; Stage 2 only moves the story into the sprint. Front-end subtasks and story creation are out of scope.
 
 ## Contents
 
@@ -63,25 +63,25 @@ Runs once the spec carries its approval line and is committed.
 
 Record the subtask key on the `Jira subtask` line of `progress.md`. Then ask the user whether to make the plan now.
 
+Never change a subtask that is not the backend one, and never remove an existing assignee.
+
 ## 5. Stage 2: after the plan
 
-Runs once the plan carries its approval line and is committed.
+Runs once the plan carries its approval line and is committed. The plan is implementation planning and stays in the repository: Stage 2 never writes it to Jira and never changes a subtask description.
 
 | Condition | Change |
 | --- | --- |
-| Backend subtask exists | Add the `Technical plan` and `Risks` sections to its description, keeping the Stage 1 text |
-| No backend subtask | Create it with the full refinement, Stage 1 and Stage 2 together |
 | Story status is ready for development | Ask whether to move the story with the sprint backlog transition |
 | Story or any of its subtasks has no assignee | Assign it to the person the user names (the default assignee when the conventions file has one) |
 | Story status is anything else | Do not move it; mention its status in the report |
 
-Never change a subtask that is not the backend one, never remove an existing assignee, and never move the story to a status other than the one its stage names.
+Never remove an existing assignee, and never move the story to a status other than the one its stage names.
 
 ## 6. Refinement template
 
 Write it in the user's language. Keep IDs (`AC-1`, `BR-1`) as they are, so the team can trace each line to the files in `docs/refinement/<task>/`.
 
-Stage 1 writes:
+Stage 1 writes the refinement; it is the whole Jira text for the task:
 
 ```markdown
 ## Problem
@@ -106,24 +106,15 @@ Stage 1 writes:
 Refinement files: docs/refinement/{task}/ (commit {hash})
 ```
 
-Stage 2 adds, before the last line:
+Stage 2 adds nothing to the subtask: the plan lives in `docs/refinement/{task}/plan.md`.
 
-```markdown
-## Technical plan
-1. Slice 1: {title} (AC-1, AC-4)
-2. Slice 2: {title} (AC-2)
-
-## Risks
-- ...
-```
-
-Leave out `Design notes`, `Sources` and anything internal to the agent's work. Do not paste the whole spec or plan: the subtask is read by people estimating and picking up the work, and the full files are in the repository.
+Leave out `Design notes`, `Sources` and anything internal to the agent's work. Do not paste the whole spec: the subtask is read by people estimating and picking up the work, and the full files are in the repository.
 
 ## 7. Confirm, write, read back
 
 1. Show the user the full list of changes for the stage and the refinement text, then ask one question: "Can I make these N changes in Jira?"
 2. Act only on a yes from the user in this session that answers that list. An approval of the spec or the plan is not a yes to Jira. If the user changes the list, show it again.
-3. Make the changes in this order: create or update the subtask, then the assignments, then the story move last. If one fails, stop, report Jira's message for that item and what was already done, and do not retry it silently.
+3. Make the changes in this order: create or update the subtask (Stage 1 only), then the assignments, then the story move last. If one fails, stop, report Jira's message for that item and what was already done, and do not retry it silently.
 4. Read each changed item back from Jira and confirm it holds what was approved.
 5. Report: the subtask key, the story's new status, who is assigned to what, and anything left unchanged on purpose.
 
@@ -131,7 +122,7 @@ Leave out `Design notes`, `Sources` and anything internal to the agent's work. D
 
 When no Jira or Atlassian tool is available in the session, do not try another route (browser, API calls by hand). Give:
 
-1. The refinement text for the stage in a code block, ready to paste into the subtask.
+1. In Stage 1, the refinement text in a code block, ready to paste into the subtask.
 2. The list of changes as manual steps, in the order of section 7.
 
 Leave the phase in `progress.md` as it was and set the next step to "user updates Jira".

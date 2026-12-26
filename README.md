@@ -11,13 +11,13 @@ Todas as skills usam o prefixo `andy-` e têm o nome do que entregam, não da fa
 | Skill | O que faz | Para quando |
 | --- | --- | --- |
 | [`andy-spec-builder`](skills/andy-spec-builder/SKILL.md) | Pesquisa a tarefa (pedido, ticket, thread, código) e gera o `spec.md` com problema, porquê, regras de negócio, pode/não pode e critérios de aceite numerados (`AC-1`, `AC-2`...). Registra decisões e **para para você aprovar**. Com a spec aprovada, commita, escreve o refinamento na subtask de backend no Jira e move a história para Pronto para desenvolvimento, tudo só com o seu ok. Depois pergunta se é para fazer o plano. | "faz o research", "refina essa tarefa", "gera a spec" |
-| [`andy-plan-builder`](skills/andy-plan-builder/SKILL.md) | Lê o `spec.md` aprovado e gera o `plan.md` em **fatias verticais**, cada uma com os ACs que cobre. Com o plano aprovado, commita, acrescenta o plano na subtask de backend e pergunta se é para mover a história para o backlog da sprint e atribuir, tudo só com o seu ok. Para antes de implementar. | "gera o plan", "quebra em fatias", "escreve o refinamento no Jira" |
+| [`andy-plan-builder`](skills/andy-plan-builder/SKILL.md) | Lê o `spec.md` aprovado e gera o `plan.md` em **fatias verticais**, cada uma com os ACs que cobre. Com o plano aprovado, commita e pergunta se é para mover a história para o backlog da sprint e atribuir, só com o seu ok. O plano fica no repositório e não vai para o Jira. Para antes de implementar. | "gera o plan", "quebra em fatias", "move pra sprint" |
 
 ## Como o fluxo funciona
 
 ```
 Jira:   Refinamento técnico ─────────────────► Pronto para desenvolvimento ─────────────────► Backlog da sprint
-Skills: andy-spec-builder ► você aprova a spec ► commit ► subtask de back ► andy-plan-builder ► você aprova o plano ► commit ► plano na subtask
+Skills: andy-spec-builder ► você aprova a spec ► commit ► refinamento na subtask de back ► andy-plan-builder ► você aprova o plano ► commit
 Depois: skill de implement do trabalho ► verify (futuro)
 ```
 
@@ -39,7 +39,7 @@ Regras principais:
 - **Fatias verticais:** cada fatia entrega algo que dá para ver funcionando, de ponta a ponta. Fatia por camada ("migrations", "frontend") é proibida.
 - **Testes:** a regra é "todo comportamento novo bem testado"; a spec diz qual comportamento, não quais testes.
 - **Commits:** a cada aprovação, a skill commita só os arquivos de `docs/refinement/<tarefa>/`, no branch atual. Ela nunca faz push sem você pedir. Outras worktrees enxergam os arquivos quando estão nesse branch ou depois do merge.
-- **Jira:** a andy-spec-builder pergunta logo no começo se a história já existe e guarda a chave. Com a spec aprovada, ela cria (ou atualiza) a subtask de backend com o refinamento e, se a história estiver em Refinamento técnico, move para Pronto para desenvolvimento. Com o plano aprovado, a andy-plan-builder acrescenta o plano na subtask, pergunta se é para mover a história para o backlog da sprint e atribui a história e as subtasks sem responsável. A subtask de front não é tocada.
+- **Jira:** a andy-spec-builder pergunta logo no começo se a história já existe e guarda a chave. Com a spec aprovada, ela cria (ou atualiza) a subtask de backend com o refinamento e, se a história estiver em Refinamento técnico, move para Pronto para desenvolvimento. A spec é o refinamento que vai para o Jira. Com o plano aprovado, a andy-plan-builder só pergunta se é para mover a história para o backlog da sprint e atribui a história e as subtasks sem responsável; o plano fica no repositório, pronto para puxar. A subtask de front não é tocada.
 - **Seu sim antes de cada mudança no Jira:** as skills mostram todas as mudanças de uma vez e só fazem com o seu sim naquele momento. Sem conector do Jira, entregam o texto pronto para colar e os passos. As convenções do time (nomes das colunas, transições, quem recebe) ficam em `docs/refinement/jira.md`.
 
 ## Instalação

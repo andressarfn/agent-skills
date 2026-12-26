@@ -4,7 +4,7 @@ description: Researches a task from a plain request, ticket, thread or codebase 
 license: CC-BY-4.0
 metadata:
   author: Andressa Ribeiro - github.com/andressarfn
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # Andy Spec Builder
@@ -73,7 +73,7 @@ If `docs/refinement/<task>/` exists, read `progress.md`, `decisions.md` and `spe
 1. Pick a task slug in kebab-case from the ticket id or title (`pay-1234-refund-retry`, `export-orders-csv`). Ask only if two slugs are equally plausible.
 2. Create `docs/refinement/<task>/` at the repository root (or the current folder when there is no repository).
 3. Create `decisions.md` and `progress.md` from `assets/decisions-template.md` and `assets/progress-template.md`. Set the phase to `research`.
-4. Ask whether the task already has a Jira story, and its key (`PAY-1234`). Usually the story exists and its subtasks do not. Record the answer on the `Jira story` line of `progress.md` (`PAY-1234` or `none`). Do not write to Jira here: `andy-plan-builder` publishes the refinement after the plan is approved.
+4. Ask whether the task already has a Jira story, and its key (`PAY-1234`). Usually the story exists and its subtasks do not. Record the answer on the `Jira story` line of `progress.md` (`PAY-1234` or `none`). Do not write to Jira yet: the refinement goes to Jira in Step 9, after the spec is approved.
 5. `docs/refinement/` is committed to the repository, so every worktree and every later session can read it. Commits happen at the approval steps below, never during research.
 
 ### Step 2: Research

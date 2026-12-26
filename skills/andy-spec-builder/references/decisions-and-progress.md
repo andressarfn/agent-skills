@@ -33,7 +33,7 @@ Rules:
 | `ready-for-development` | Spec committed, refinement on the backend subtask, story moved to ready for development | andy-spec-builder |
 | `plan-ready` | plan.md written and checked; waiting for the user | andy-plan-builder |
 | `plan-approved` | Approval line recorded in plan.md and committed | andy-plan-builder |
-| `in-sprint-backlog` | Plan added to the backend subtask, story moved to the sprint backlog and assigned | andy-plan-builder |
+| `in-sprint-backlog` | Story moved to the sprint backlog and assigned; the plan stays in the repository | andy-plan-builder |
 | `implementing` | Slices being built, one commit each | implementation skill |
 | `verifying` | Independent check against spec and plan | verify skill |
 

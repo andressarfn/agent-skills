@@ -1,10 +1,10 @@
 ---
 name: andy-plan-builder
-description: Reads an approved spec.md and writes plan.md as vertical slices, each one an end-to-end outcome someone can watch and test, each listing the acceptance criteria (AC-1, AC-2...) it covers, with every AC covered and no horizontal layers, then, after the user approves the plan, commits it, adds it to the backend Jira subtask and moves the story to the sprint backlog, each Jira change only on the user's yes. Built for work tasks. It stops before implementation. Use when the user says "plan this spec", "write the plan", "create plan.md", "break the spec into slices", "gera o plan", "planeja a spec", "quebra em fatias", "escreve o refinamento no Jira", "cria a subtask de back", or right after andy-spec-builder records an approval. Do NOT use to research or write the spec (use andy-spec-builder), on a spec that is not approved, for personal projects (use tlc-spec-lean), to create Jira stories, or to implement or verify code.
+description: Reads an approved spec.md and writes plan.md as vertical slices, each one an end-to-end outcome someone can watch and test, each listing the acceptance criteria (AC-1, AC-2...) it covers, with every AC covered and no horizontal layers, then, after the user approves the plan, commits it and offers to move the Jira story to the sprint backlog and assign it, only on the user's yes. The plan stays in the repository; the refinement in Jira comes from the spec. Built for work tasks. It stops before implementation. Use when the user says "plan this spec", "write the plan", "create plan.md", "break the spec into slices", "gera o plan", "planeja a spec", "quebra em fatias", "move pra sprint", or right after andy-spec-builder records an approval. Do NOT use to research or write the spec (use andy-spec-builder), on a spec that is not approved, for personal projects (use tlc-spec-lean), to create Jira stories, or to implement or verify code.
 license: CC-BY-4.0
 metadata:
   author: Andressa Ribeiro - github.com/andressarfn
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # Andy Plan Builder
@@ -38,13 +38,14 @@ docs/refinement/jira.md  # team Jira conventions, shared by every task (asked on
 - "Break this spec into vertical slices"
 - Right after `andy-spec-builder` records the approval line
 - Replanning after the spec changed and was approved again
-- "Escreve o refinamento no Jira" for a task whose plan is approved
+- "Move a história pra sprint" for a task whose plan is approved
 
 ## Do NOT Use For
 
 - Researching or writing the spec → use `andy-spec-builder`
 - A spec without the approval line → go back to `andy-spec-builder` for the gate
-- Creating a Jira story → the story is the product team's; this skill only adds the backend subtask under an existing one
+- Writing the refinement to Jira → `andy-spec-builder` does it after the spec is approved; the plan never goes to Jira
+- Creating a Jira story → the story is the product team's
 - Personal projects → use `tlc-spec-lean`; these skills follow the work team's flow
 - Implementing or verifying → use the implementation or verify skill
 
@@ -124,15 +125,14 @@ Only when the user approves in their own words, replace the `**Status**: draft` 
 
 Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/jira.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> plan approved`. Commit on the current branch, locally. Never push: pushing needs the user's go-ahead for that action. Tell the user the commit hash and branch, because other worktrees see the plan once they are on that branch or it is merged.
 
-### Step 8: Publish the plan to Jira
+### Step 8: Move the story to the sprint backlog
 
-Read `references/jira-refinement.md`, section "Stage 2: after the plan", and follow it. In short:
+The plan is implementation planning and stays in the repository; it is not written to Jira. The only Jira step here takes the story into the sprint. Read `references/jira-refinement.md`, section "Stage 2: after the plan", and follow it. In short:
 
-1. Read the story from the `Jira story` line in `progress.md` and the backend subtask from the `Jira subtask` line. If either is missing, ask; if there is no story, give the text ready to paste and stop.
-2. Propose adding the `Technical plan` section (slices with their ACs, risks) to the backend subtask's description, keeping what Stage 1 wrote.
-3. Ask whether to move the story to the sprint backlog, and propose assigning the story and every subtask that has no assignee. Ask who to assign when `docs/refinement/jira.md` does not say.
-4. Show every change at once and make them only after the user's yes in this session. A yes to the plan is not a yes to Jira. Read each item back after writing it.
-5. Without a Jira connector, give the text ready to paste and the same list as manual steps.
+1. Read the story from the `Jira story` line in `progress.md`. If it is missing, ask; if there is no story, skip this step.
+2. Ask whether to move the story to the sprint backlog, and propose assigning the story and every subtask that has no assignee. Ask who to assign when `docs/refinement/jira.md` does not say.
+3. Make the changes only after the user's yes in this session. A yes to the plan is not a yes to Jira. Read each item back after writing it.
+4. Without a Jira connector, give the same list as manual steps.
 
 Set `progress.md` to `in-sprint-backlog` once the story moved, or keep `plan-approved` when the user said not yet or did it by hand, and commit the updated `progress.md` the same way as Step 7.
 
@@ -149,9 +149,9 @@ Set the next step in `progress.md` to `implement Slice 1`. Do not implement, cre
 | Spec approved again after a change | Replan only the slices not committed yet; keep committed slices as they are |
 | An AC cannot land without a migration | Put the migration inside the first slice that needs it, log the strategy in decisions.md, and list it under Risks |
 | Spec is still a draft | Stop at Step 1 and point to andy-spec-builder |
-| Story is in ready for development and the backend subtask holds the spec | Propose adding the plan to the subtask, the move to the sprint backlog and the missing assignments in one list; act on the user's yes |
-| No backend subtask yet (Stage 1 was skipped) | Propose creating it with the full refinement, spec and plan together |
-| No Jira connector in this session | Give the refinement ready to paste and the moves as manual steps |
+| Story is in ready for development | Ask whether to move it to the sprint backlog and propose the missing assignments in one list; act on the user's yes |
+| Story is in another status | Do not move it; say which status it is in |
+| No Jira connector in this session | Give the move and the assignments as manual steps |
 
 ## Best Practices
 
@@ -192,17 +192,17 @@ Actions: `check_plan.py` warns that the titles name layers. The agent recuts int
 
 Result: two vertical slices, each one testable on its own.
 
-### Example 4: Publish the plan to Jira
+### Example 4: Move to the sprint backlog
 
 User says: "aprovado o plano"
 
 Actions:
 1. Record the plan approval, run `check_plan.py --require-approved`, and commit `docs/refinement/pay-1234-refund-retry/`.
-2. Read story PAY-1234 (status "Pronto para desenvolvimento", no assignee) and its backend subtask PAY-1240, which holds the Stage 1 refinement.
-3. Propose: add the Technical plan section to PAY-1240; move PAY-1234 to the sprint backlog; assign PAY-1234 and PAY-1240 to the user. Ask "Can I make these 3 changes?"
-4. On "pode", make each change, read each back, set progress to `in-sprint-backlog` and commit it.
+2. Read story PAY-1234 (status "Pronto para desenvolvimento", no assignee) and its subtasks; backend subtask PAY-1240 has no assignee either.
+3. Ask: "Can I move PAY-1234 to the sprint backlog and assign PAY-1234 and PAY-1240 to you?"
+4. On "pode", make the changes, read each back, set progress to `in-sprint-backlog` and commit it.
 
-Result: the backend subtask holds the spec and the plan, the story is in the sprint backlog and assigned, and the front-end subtask is untouched.
+Result: the story is in the sprint backlog and assigned, the plan is in the repository ready to pull, and no subtask description changed.
 
 ## Troubleshooting
 
@@ -216,7 +216,7 @@ Result: the backend subtask holds the spec and the plan, the story is in the spr
 
 **The Jira transition to the sprint backlog is not offered** — the workflow names it differently or the story is in another status. List the transitions Jira offers, ask the user which one, and save the answer in `docs/refinement/jira.md`.
 
-**The Jira write fails** (permission, required field) — report the item that failed and Jira's message, keep the others as they are, and give the text ready to paste for that item.
+**The Jira write fails** (permission, required field) — report the item that failed and Jira's message, keep the others as they are, and give that item as a manual step.
 
 **The spec misses a decision the plan needs** — stop planning, add the question to the spec's Open questions, and point to andy-spec-builder so the spec is approved again.
 
@@ -224,5 +224,5 @@ Result: the backend subtask holds the spec and the plan, the story is in the spr
 
 - `assets/plan-template.md` — the plan layout, including the implementation handoff. Copy it in Step 4.
 - `references/vertical-slices.md` — how to tell vertical from horizontal slices, with before and after cuts. Read it when a slice feels like a layer or when the check warns.
-- `references/jira-refinement.md` — the two Jira stages, the refinement template and the format of `docs/refinement/jira.md`. Read the Stage 2 section before Step 8.
+- `references/jira-refinement.md` — the two Jira stages and the format of `docs/refinement/jira.md`. Read the Stage 2 section before Step 8.
 - `scripts/check_plan.py` — checks the spec and plan approvals, slice fields, AC coverage and horizontal titles. Run it; its messages say what to fix.
