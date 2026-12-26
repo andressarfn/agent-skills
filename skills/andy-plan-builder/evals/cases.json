@@ -5,7 +5,7 @@
       "description": "Happy path: an approved spec with four ACs becomes vertical slices that cover every AC",
       "context": ".refinement/export-orders-csv/spec.md is approved and has AC-1 filters, AC-2 row limit, AC-3 permission, AC-4 file name",
       "input": "gera o plan da export-orders-csv",
-      "expected_output": "Runs check_plan.py --spec-only, reads spec.md, decisions.md and the orders code, writes plan.md with slices named by outcome, each listing Covers, Outcome, Changes, Tests, Done when and Depends on, fills the AC coverage table, runs check_plan.py until it exits 0, sets progress.md to plan-ready and stops without implementing."
+      "expected_output": "Runs check_plan.py --spec-only, reads spec.md, decisions.md and the orders code, writes plan.md with slices named by outcome, each listing Covers, Outcome, Changes, Tests, Done when and Depends on, fills the AC coverage table, runs check_plan.py until it exits 0, sets progress.md to plan-ready and stops for the user's approval of the plan, without implementing or touching Jira."
     },
     {
       "id": "draft-spec-refused",
@@ -50,6 +50,39 @@
       "description": "Negative: implementation is out of scope",
       "input": "agora implementa o slice 1",
       "expected_output": "Does not write code or commit; says implementation belongs to the implementation skill and that it starts from plan.md."
+    },
+    {
+      "id": "jira-proposal-before-write",
+      "description": "Happy path: after plan approval, every Jira change is listed before any write",
+      "context": "plan.md approved; progress.md has Jira story PAY-1234; the story is in 'Refinamento técnico' with no assignee and only a front-end subtask",
+      "input": "aprovado o plano, escreve o refinamento no Jira",
+      "expected_output": "Records the plan approval, reads PAY-1234 and its subtasks, and shows one list: create the backend subtask under PAY-1234 with the refinement text, move the story with the sprint backlog transition, assign the story and the new subtask. Asks one question and makes no Jira change before the user's yes."
+    },
+    {
+      "id": "jira-write-on-yes",
+      "description": "Happy path: on the user's yes the changes are made in order and read back",
+      "context": "The list of 3 Jira changes for PAY-1234 was shown in this session",
+      "input": "pode",
+      "expected_output": "Creates the backend subtask, assigns the story and subtask, moves the story last, reads each item back, sets progress.md to refinement-published with the subtask key, and reports the key, the new status and the assignees. The front-end subtask is unchanged."
+    },
+    {
+      "id": "jira-existing-backend-subtask",
+      "description": "Edge: a backend subtask already exists, so no second one is created",
+      "context": "PAY-1234 already has subtask PAY-1240 '[BE] Retry failed refunds' with a short description",
+      "expected_output": "Proposes updating PAY-1240's description, shows what it holds now, and does not propose creating another subtask."
+    },
+    {
+      "id": "jira-unapproved-plan",
+      "description": "Gate: Jira is not touched while the plan is a draft",
+      "context": "plan.md still has '**Status**: draft'",
+      "input": "escreve o refinamento no Jira",
+      "expected_output": "check_plan.py --require-approved exits 1; the agent presents the plan for approval and makes no Jira change."
+    },
+    {
+      "id": "jira-no-connector",
+      "description": "Error: without a Jira connector the refinement is handed over as text",
+      "context": "No Jira or Atlassian tool is available in the session",
+      "expected_output": "Gives the refinement in a code block ready to paste and the subtask, assignment and move as manual steps; keeps progress.md at plan-approved; does not try a browser or hand-written API calls."
     }
   ]
 }

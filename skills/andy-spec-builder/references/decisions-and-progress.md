@@ -30,8 +30,12 @@ Rules:
 | `research` | Reading sources and asking gray areas | andy-spec-builder |
 | `spec-awaiting-approval` | spec.md passes the check; waiting for the user | andy-spec-builder |
 | `spec-approved` | Approval line recorded in spec.md | andy-spec-builder |
-| `plan-ready` | plan.md written and checked | andy-plan-builder |
+| `plan-ready` | plan.md written and checked; waiting for the user | andy-plan-builder |
+| `plan-approved` | Approval line recorded in plan.md | andy-plan-builder |
+| `refinement-published` | Refinement written to the Jira subtask and the story moved, as approved | andy-plan-builder |
 | `implementing` | Slices being built, one commit each | implementation skill |
 | `verifying` | Independent check against spec and plan | verify skill |
 
 Always update `Last updated` and `Next step`. Set `Blocked on` to the question or person when the task cannot move.
+
+`Jira story` holds the story key the user gave in Step 1 (`PAY-1234`) or `none`. `Jira subtask` holds the backend subtask key once `andy-plan-builder` creates or finds it.

@@ -4,7 +4,7 @@
       "id": "plain-request-asks-gray-areas",
       "description": "Happy path: a one-line request with no ticket becomes a spec after the gray areas are asked",
       "input": "faz o research pra gente permitir exportar pedidos em CSV no painel",
-      "expected_output": "Creates .refinement/export-orders-csv/ with decisions.md and progress.md, reads the orders code, asks the blocking gray areas in one numbered message with a recommended answer each, and writes no spec content that depends on an unanswered gray area."
+      "expected_output": "Creates .refinement/export-orders-csv/ with decisions.md and progress.md, asks whether a Jira story exists and records its key on the Jira story line without writing to Jira, reads the orders code, asks the blocking gray areas in one numbered message with a recommended answer each, and writes no spec content that depends on an unanswered gray area."
     },
     {
       "id": "spec-has-verifiable-acs",

@@ -4,7 +4,7 @@ description: Researches a task from a plain request, ticket, thread or codebase 
 license: CC-BY-4.0
 metadata:
   author: Andressa Ribeiro - github.com/andressarfn
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Andy Spec Builder
@@ -43,7 +43,7 @@ All state lives in files, so the work survives a compaction or a new session:
 
 ## Do NOT Use For
 
-- Writing `plan.md` from an approved spec → use `andy-plan-builder`
+- Writing `plan.md` from an approved spec, or publishing the refinement to Jira → use `andy-plan-builder`
 - Implementing or verifying code → use the implementation or verify skill
 - Refinement that must follow an existing PRD or JSDR pipeline → use that pipeline's skill
 - Questions that need an answer, not a spec ("how does X work?")
@@ -71,7 +71,8 @@ If `.refinement/<task>/` exists, read `progress.md`, `decisions.md` and `spec.md
 1. Pick a task slug in kebab-case from the ticket id or title (`pay-1234-refund-retry`, `export-orders-csv`). Ask only if two slugs are equally plausible.
 2. Create `.refinement/<task>/` at the repository root (or the current folder when there is no repository).
 3. Create `decisions.md` and `progress.md` from `assets/decisions-template.md` and `assets/progress-template.md`. Set the phase to `research`.
-4. `.refinement/` is working state and does not need to be committed. If the repository does not ignore it, mention that once to the user; do not edit `.gitignore` unless they ask.
+4. Ask whether the task already has a Jira story, and its key (`PAY-1234`). Usually the story exists and its subtasks do not. Record the answer on the `Jira story` line of `progress.md` (`PAY-1234` or `none`). Do not write to Jira here: `andy-plan-builder` publishes the refinement after the plan is approved.
+5. `.refinement/` is working state and does not need to be committed. If the repository does not ignore it, mention that once to the user; do not edit `.gitignore` unless they ask.
 
 ### Step 2: Research
 

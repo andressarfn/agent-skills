@@ -2,7 +2,7 @@
 """Deterministic checks for a andy-plan-builder plan.md.
 
 Usage:
-    python3 check_plan.py .refinement/<task> [--spec-only] [--json]
+    python3 check_plan.py .refinement/<task> [--spec-only | --require-approved] [--json]
 
 Exit codes:
     0  every check passes
@@ -116,7 +116,7 @@ def check_spec(task_dir: Path, errors: list[str]) -> tuple[int, list[int]]:
     return 0, acs
 
 
-def check_plan(task_dir: Path, acs: list[int], errors: list[str], warnings: list[str]) -> int:
+def check_plan(task_dir: Path, acs: list[int], errors: list[str], warnings: list[str], require_approved: bool = False) -> int:
     plan_path = task_dir / "plan.md"
     plan_text = read(plan_path)
     if plan_text is None:
@@ -126,6 +126,14 @@ def check_plan(task_dir: Path, acs: list[int], errors: list[str], warnings: list
     for placeholder in PLACEHOLDERS:
         if placeholder in plan_text:
             errors.append(f"template placeholder still present: '{placeholder}'")
+
+    plan_lines = [line.strip() for line in plan_text.splitlines()]
+    plan_approved = [line for line in plan_lines if APPROVED_LINE.match(line)]
+    plan_draft = [line for line in plan_lines if re.match(r"^\*\*Status\*\*:\s*draft\s*$", line, re.IGNORECASE)]
+    if plan_approved and plan_draft:
+        errors.append("plan.md has both an approval line and '**Status**: draft'; remove the draft line")
+    if require_approved and not plan_approved:
+        errors.append("plan is not approved: no '**Approved**: YYYY-MM-DD - user: \"...\"' line in plan.md. Present the plan and wait for the user's words")
 
     sections = split_sections(plan_text)
     for name in REQUIRED_PLAN_SECTIONS:
@@ -174,14 +182,14 @@ def check_plan(task_dir: Path, acs: list[int], errors: list[str], warnings: list
     return 0
 
 
-def run(task_dir: Path, spec_only: bool) -> tuple[int, list[str], list[str]]:
+def run(task_dir: Path, spec_only: bool, require_approved: bool = False) -> tuple[int, list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     code, acs = check_spec(task_dir, errors)
     if code == 2:
         return 2, errors, warnings
     if not spec_only:
-        if check_plan(task_dir, acs, errors, warnings) == 2:
+        if check_plan(task_dir, acs, errors, warnings, require_approved) == 2:
             return 2, errors, warnings
     return (1 if errors else 0), errors, warnings
 
@@ -189,11 +197,13 @@ def run(task_dir: Path, spec_only: bool) -> tuple[int, list[str], list[str]]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check a andy-plan-builder plan.md against its spec.md")
     parser.add_argument("task_dir", help="Task folder, e.g. .refinement/my-task")
-    parser.add_argument("--spec-only", action="store_true", help="Only check that spec.md is approved and has ACs")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--spec-only", action="store_true", help="Only check that spec.md is approved and has ACs")
+    group.add_argument("--require-approved", action="store_true", help="Also fail unless plan.md carries the approval line")
     parser.add_argument("--json", action="store_true", help="Print the result as JSON")
     args = parser.parse_args(argv)
 
-    code, errors, warnings = run(Path(args.task_dir), args.spec_only)
+    code, errors, warnings = run(Path(args.task_dir), args.spec_only, args.require_approved)
 
     if args.json:
         print(json.dumps({"exit_code": code, "errors": errors, "warnings": warnings}, indent=2))

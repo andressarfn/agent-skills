@@ -1,5 +1,7 @@
 # Plan: TASK TITLE
 
+**Status**: draft
+
 **Spec**: spec.md (approved YYYY-MM-DD)
 
 ## Approach
