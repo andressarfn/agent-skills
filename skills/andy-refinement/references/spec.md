@@ -4,13 +4,13 @@ Read this when `progress.md` is missing, says `research` or `spec-awaiting-appro
 
 ### Step 0: Resume if the task already exists
 
-If `docs/refinement/<task>/` exists, read `progress.md`, `decisions.md` and `spec.md` before anything else, and continue from the phase `progress.md` names. Never start a second spec for the same task. If `progress.md` says `spec-approved` or later, the research is done: route by the table in `SKILL.md`.
+If `docs/refinement/<task>/` exists, read `progress.md`, `spec.md` and `docs/refinement/STATE.md` before anything else, and continue from the phase `progress.md` names. Never start a second spec for the same task. If `progress.md` says `spec-approved` or later, the research is done: route by the table in `SKILL.md`.
 
 ### Step 1: Set up the task folder
 
 1. Pick a task slug in kebab-case from the ticket id or title (`pay-1234-refund-retry`, `export-orders-csv`). Ask only if two slugs are equally plausible.
 2. Create `docs/refinement/<task>/` at the repository root (or the current folder when there is no repository).
-3. Create `decisions.md` and `progress.md` from `assets/decisions-template.md` and `assets/progress-template.md`. Set the phase to `research`.
+3. Create `progress.md` from `assets/progress-template.md` and set the phase to `research`. Read `docs/refinement/STATE.md` if it exists: every `active` `AD-NNN` constrains this task. If it does not exist, create it from `assets/state-template.md` when the first decision or Jira convention needs a home.
 4. Ask whether the task already has a Jira story, and its key (`PAY-1234`). Usually the story exists and its subtasks do not. Record the answer on the `Jira story` line of `progress.md` (`PAY-1234` or `none`). Do not write to Jira yet: the refinement goes to Jira in Step 9, after the spec is approved.
 5. `docs/refinement/` is committed to the repository, so every worktree and every later session can read it. Commits happen at the approval steps below, never during research.
 
@@ -30,12 +30,13 @@ Expected output: a short list of findings, a list of gray areas, and the sources
 A gray area is a decision that belongs to the user, has more than one defensible answer, and is not settled by the code or the sources. Never fill one with an assumption to save a question.
 
 1. Ask all blocking gray areas in one message, numbered, each with your recommended answer and its tradeoff in one line.
-2. Write each answer into `decisions.md` in the turn it arrives (format in `references/decisions-and-progress.md`). A compaction keeps the file, not the chat.
+2. Copy `assets/spec-template.md` to `docs/refinement/<task>/spec.md` if it does not exist yet, and quote each answer verbatim under `## Answers` in the turn it arrives, with the criteria that carry it (format in `references/memory.md`). A compaction keeps the file, not the chat.
 3. Gray areas that do not block the spec go to `## Open questions` with a recommended default.
+4. When an answer is a decision later tasks must follow (a convention, a pattern, a constraint), also append it to `docs/refinement/STATE.md` as an `AD-NNN` row.
 
 ### Step 4: Write spec.md
 
-Copy `assets/spec-template.md` to `docs/refinement/<task>/spec.md` and fill it. Section headings stay in English; prose follows the user's language. Rules for the content:
+Fill `docs/refinement/<task>/spec.md` (copy `assets/spec-template.md` first if Step 3 did not). Section headings stay in English; prose follows the user's language. Rules for the content:
 
 - **Problem and Why**: the pain today and the reason it matters now, in plain words. Quote the source when the reason came from someone.
 - **Business rules**: one rule per line, `BR-1`, `BR-2`. A rule says what must hold, not where the code goes.
@@ -47,7 +48,7 @@ Copy `assets/spec-template.md` to `docs/refinement/<task>/spec.md` and fill it. 
 
 ### Step 5: Check the spec
 
-Run `scripts/check_spec.py` against the task folder. Fix every error it reports and run it again until it exits `0`. Then reread the spec cold and ask: could a builder with none of this conversation implement it without asking a product question? If not, go back to Step 3.
+Run `scripts/validate_spec.py` against the task folder. Fix every error it reports and run it again until it exits `0`. Then reread the spec cold and ask: could a builder with none of this conversation implement it without asking a product question? If not, go back to Step 3.
 
 ### Step 6: Human gate
 
@@ -65,15 +66,14 @@ Do not write `plan.md`, do not start implementation, and do not treat silence or
 Only when the user approves in their own words:
 
 1. Replace the `**Status**: draft` line in `spec.md` with `**Approved**: YYYY-MM-DD - user: "their exact words"`. Never write an approval the user did not give.
-2. Append a decision entry for the approval to `decisions.md`.
-3. Set `progress.md` to `spec-approved`.
-4. Run `scripts/check_spec.py --require-approved` and confirm it exits `0`.
+2. Set `progress.md` to `spec-approved`.
+3. Run `scripts/validate_spec.py --require-approved` and confirm it exits `0`.
 
-If the user asks for changes instead, apply them, log each one in `decisions.md`, and return to Step 5.
+If the user asks for changes instead, apply them, quote what they said under `## Answers`, and return to Step 5.
 
 ### Step 8: Commit the refinement
 
-Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/jira.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> spec approved`. Commit on the current branch, locally. Never push: pushing needs the user's go-ahead for that action. Tell the user the commit hash and branch, because other worktrees see the files once they are on that branch or it is merged.
+Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/STATE.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> spec approved`. Commit on the current branch, locally. Never push: pushing needs the user's go-ahead for that action. Tell the user the commit hash and branch, because other worktrees see the files once they are on that branch or it is merged.
 
 ### Step 9: Publish the spec to Jira
 
@@ -81,4 +81,4 @@ Read `references/jira.md`, section "Stage 1: after the spec", and follow it. In 
 
 ### Step 10: Ask whether to plan
 
-Ask the user whether to make the plan now. On yes, continue with `references/planning.md`. On no, set the next step in `progress.md` to `plan` and stop.
+Ask the user whether to make the plan now. On yes, continue with `references/plan.md`. On no, set the next step in `progress.md` to `plan` and stop.

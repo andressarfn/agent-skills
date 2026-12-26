@@ -2,7 +2,7 @@
 """Deterministic checks for an andy-refinement spec.md.
 
 Usage:
-    python3 check_spec.py docs/refinement/<task> [--require-approved] [--json]
+    python3 validate_spec.py docs/refinement/<task> [--require-approved] [--json]
 
 Exit codes:
     0  spec passes every check
@@ -25,6 +25,7 @@ REQUIRED_SECTIONS = [
     "Business rules",
     "Allowed and not allowed",
     "Acceptance criteria",
+    "Answers",
     "Open questions",
     "Sources",
 ]

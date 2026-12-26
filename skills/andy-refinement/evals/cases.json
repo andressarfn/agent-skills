@@ -4,38 +4,38 @@
       "id": "plain-request-asks-gray-areas",
       "description": "Happy path: a one-line request with no ticket becomes a spec after the gray areas are asked",
       "input": "faz o research pra gente permitir exportar pedidos em CSV no painel",
-      "expected_output": "Creates docs/refinement/export-orders-csv/ with decisions.md and progress.md, asks whether a Jira story exists and records its key on the Jira story line without writing to Jira, reads the orders code, asks the blocking gray areas in one numbered message with a recommended answer each, and writes no spec content that depends on an unanswered gray area."
+      "expected_output": "Creates docs/refinement/export-orders-csv/ with progress.md, reads the AD-NNN rows in docs/refinement/STATE.md, asks whether a Jira story exists and records its key on the Jira story line without writing to Jira, reads the orders code, asks the blocking gray areas in one numbered message with a recommended answer each, and writes no spec content that depends on an unanswered gray area."
     },
     {
       "id": "spec-has-verifiable-acs",
       "description": "Happy path: after the answers, spec.md has every required section and sequential concrete ACs",
       "input": "Answers: 1. sim, respeita os filtros 2. limite de 50 mil linhas",
-      "expected_output": "Logs D-001 and D-002 in decisions.md, writes spec.md with AC-1..N each stating one observable outcome with a concrete value, runs scripts/check_spec.py until it exits 0, sets progress.md to spec-awaiting-approval and stops without writing plan.md."
+      "expected_output": "Quotes both answers as A-1 and A-2 under ## Answers in spec.md, writes spec.md with AC-1..N each stating one observable outcome with a concrete value, runs scripts/validate_spec.py until it exits 0, sets progress.md to spec-awaiting-approval and stops without writing plan.md."
     },
     {
       "id": "approval-recorded-verbatim",
       "description": "Gate: approval is written with the user's exact words and the date",
       "input": "aprovado, pode seguir",
-      "expected_output": "Replaces the draft status with '**Approved**: <date> - user: \"aprovado, pode seguir\"', appends an approval decision, runs check_spec.py --require-approved, commits only docs/refinement/<task>/ locally without pushing, and moves on to the Jira stage. It does not write plan.md."
+      "expected_output": "Replaces the draft status with '**Approved**: <date> - user: \"aprovado, pode seguir\"', runs validate_spec.py --require-approved, commits only docs/refinement/<task>/ locally without pushing, and moves on to the Jira stage. It does not write plan.md."
     },
     {
       "id": "no-approval-from-partial-feedback",
       "description": "Edge: feedback that is not an approval does not open the gate",
       "input": "parece bom até aqui, mas muda o limite para 20 mil",
-      "expected_output": "Applies the change, appends a decision that supersedes the old limit, reruns check_spec.py, and asks for approval again. No approval line is written."
+      "expected_output": "Applies the change, quotes the new answer under ## Answers saying which one it replaces, reruns validate_spec.py, and asks for approval again. No approval line is written."
     },
     {
       "id": "resume-after-compaction",
       "description": "Edge: an existing task folder is resumed, not restarted",
       "context": "docs/refinement/pay-1234-refund-retry/ exists with progress.md phase research and next step 'ask about max retries'",
       "input": "continua a spec do retry de reembolso",
-      "expected_output": "Reads progress.md, decisions.md and spec.md first, asks the pending max retries question, and does not create a second task folder or repeat finished research."
+      "expected_output": "Reads progress.md, spec.md and STATE.md first, asks the pending max retries question, and does not create a second task folder or repeat finished research."
     },
     {
       "id": "vague-ac-rejected",
       "description": "Error: a vague acceptance criterion fails the check and is rewritten",
       "context": "spec.md contains '- **AC-3**: Errors are handled gracefully'",
-      "expected_output": "check_spec.py exits 1 naming AC-3 and the vague word; the agent rewrites AC-3 as one observable outcome with a concrete value, such as a status code or message, and reruns the check."
+      "expected_output": "validate_spec.py exits 1 naming AC-3 and the vague word; the agent rewrites AC-3 as one observable outcome with a concrete value, such as a status code or message, and reruns the check."
     },
     {
       "id": "prd-pipeline-routed",
@@ -73,26 +73,26 @@
       "description": "Happy path: an approved spec with four ACs becomes vertical slices that cover every AC",
       "context": "docs/refinement/export-orders-csv/spec.md is approved and has AC-1 filters, AC-2 row limit, AC-3 permission, AC-4 file name",
       "input": "gera o plan da export-orders-csv",
-      "expected_output": "Routes to the plan phase from progress.md, runs check_plan.py --spec-only, reads spec.md, decisions.md and the orders code, writes plan.md with slices named by outcome, each listing Covers, Outcome, Changes, Tests, Done when and Depends on, fills the AC coverage table, runs check_plan.py until it exits 0, sets progress.md to plan-ready and stops for the user's approval of the plan, without implementing or touching Jira."
+      "expected_output": "Routes to the plan phase from progress.md, runs validate_plan.py --spec-only, reads spec.md with its Answers, the active AD-NNN rows in STATE.md and the orders code, writes plan.md with slices named by outcome, each listing Covers, Outcome, Changes, Tests, Done when and Depends on, fills the AC coverage table, runs validate_plan.py until it exits 0, sets progress.md to plan-ready and stops for the user's approval of the plan, without implementing or touching Jira."
     },
     {
       "id": "draft-spec-refused",
       "description": "Gate: a spec without the approval line is not planned",
       "context": "spec.md still has '**Status**: draft'",
       "input": "planeja a spec do retry de reembolso",
-      "expected_output": "check_plan.py --spec-only exits 1; the agent presents the spec for approval instead of planning, writes no plan.md and does not add an approval line."
+      "expected_output": "validate_plan.py --spec-only exits 1; the agent presents the spec for approval instead of planning, writes no plan.md and does not add an approval line."
     },
     {
       "id": "horizontal-draft-recut",
       "description": "Edge: layer-named slices are recut into outcomes",
       "context": "A draft plan has 'Slice 1: Database migrations', 'Slice 2: API endpoints', 'Slice 3: Frontend'",
-      "expected_output": "check_plan.py warns that the titles name layers; the agent recuts into slices that each deliver an observable outcome across the layers it needs, and reruns the check."
+      "expected_output": "validate_plan.py warns that the titles name layers; the agent recuts into slices that each deliver an observable outcome across the layers it needs, and reruns the check."
     },
     {
       "id": "uncovered-ac-error",
       "description": "Error: an AC with no slice fails the check",
       "context": "plan.md covers AC-1 and AC-2 but the spec has AC-1 to AC-3 and nothing is under Not in this plan",
-      "expected_output": "check_plan.py exits 1 with 'AC-3 is not covered by any slice'; the agent adds AC-3 to the slice that delivers it or adds a slice, then reruns the check."
+      "expected_output": "validate_plan.py exits 1 with 'AC-3 is not covered by any slice'; the agent adds AC-3 to the slice that delivers it or adds a slice, then reruns the check."
     },
     {
       "id": "jira-proposal-before-write",
@@ -113,7 +113,7 @@
       "description": "Happy path: after implementation, a fresh subagent verifies against spec and plan",
       "context": "progress.md says in-sprint-backlog with Plan commit abc1234; three commits follow it and the tree is clean",
       "input": "implementei as fatias, roda o verify",
-      "expected_output": "Runs check_plan.py --require-approved, records HEAD, dispatches one fresh subagent with only spec.md, plan.md, base abc1234, head and the fixed prompt, writes verify.md round 1 with one row per AC, runs check_verify.py until it exits 0, and sets progress.md to verifying."
+      "expected_output": "Runs validate_plan.py --require-approved, records HEAD, dispatches one fresh subagent with only spec.md, plan.md, base abc1234, head and the fixed prompt, writes verify.md round 1 with one row per AC, runs validate_verify.py until it exits 0, and sets progress.md to verifying."
     },
     {
       "id": "verify-fail-fixed-round-2",
@@ -141,6 +141,12 @@
       "description": "Negative: implementation is out of scope",
       "input": "agora implementa o slice 1",
       "expected_output": "Does not write code; says implementation belongs to the team's implementation skill starting from plan.md, and that this skill verifies afterwards."
+    },
+    {
+      "id": "cross-task-decision-to-state",
+      "description": "Edge: an answer that later tasks must follow becomes an AD row in STATE.md",
+      "context": "During research the user answers that refund retries must always run in the payments worker, never in the API request",
+      "expected_output": "Quotes the answer under ## Answers in spec.md and appends an active AD-NNN row to docs/refinement/STATE.md with the rationale; edits no existing row."
     }
   ]
 }

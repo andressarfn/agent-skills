@@ -1,6 +1,6 @@
 # Vertical slices
 
-Read this when a slice feels like a layer, or when `check_plan.py` warns about a horizontal title.
+Read this when a slice feels like a layer, or when `validate_plan.py` warns about a horizontal title.
 
 ## The test
 

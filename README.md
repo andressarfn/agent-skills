@@ -26,14 +26,15 @@ Todo o estado fica em arquivos dentro do repositório do trabalho, em `docs/refi
 
 ```
 docs/refinement/
-├── jira.md            # convenções do Jira do time, perguntadas uma vez
+├── STATE.md           # decisões que valem para as próximas tarefas (AD-001...) e convenções do Jira
 └── <tarefa>/
-    ├── spec.md        # o refinamento: problema, porquê, regras, pode/não pode, AC-1..N
-    ├── decisions.md   # log de decisões, só cresce (D-001, D-002...)
+    ├── spec.md        # o refinamento: problema, porquê, regras, pode/não pode, AC-1..N e suas respostas
     ├── progress.md    # fase atual, próximo passo, chaves do Jira, commit do plano
     ├── plan.md        # fatias verticais, cada uma com os ACs que cobre
     └── verify.md      # PASS ou FAIL por AC com a evidência, por rodada
 ```
+
+A estrutura segue a da [tlc-spec-lean](https://github.com/tech-leads-club/agent-skills): um `STATE.md` para o repositório todo, com as decisões que as próximas tarefas precisam seguir, e as respostas de cada tarefa citadas na própria spec, em `## Answers`.
 
 Regras principais:
 
@@ -43,7 +44,7 @@ Regras principais:
 - **Testes:** a regra é "todo comportamento novo bem testado"; a spec diz qual comportamento, não quais testes.
 - **Commits:** a cada aprovação, a skill commita só os arquivos de `docs/refinement/<tarefa>/`, no branch atual. Ela nunca faz push sem você pedir. Outras worktrees enxergam os arquivos quando estão nesse branch ou depois do merge.
 - **Jira:** no começo a skill pergunta se a história já existe e guarda a chave. A spec é o refinamento: com ela aprovada, a skill cria (ou atualiza) a subtask de backend e, se a história estiver em Refinamento técnico, move para Pronto para desenvolvimento. Com o plano aprovado, ela só pergunta se é para mover a história para o backlog da sprint e atribui a história e as subtasks sem responsável. O plano não vai para o Jira, e a subtask de front não é tocada.
-- **Seu sim antes de cada mudança no Jira:** a skill mostra todas as mudanças de uma vez e só faz com o seu sim naquele momento. Sem conector do Jira, entrega o texto pronto para colar e os passos. As convenções do time (nomes das colunas, transições, quem recebe) ficam em `docs/refinement/jira.md`.
+- **Seu sim antes de cada mudança no Jira:** a skill mostra todas as mudanças de uma vez e só faz com o seu sim naquele momento. Sem conector do Jira, entrega o texto pronto para colar e os passos. As convenções do time (nomes das colunas, transições, quem recebe) ficam em `docs/refinement/STATE.md`.
 - **Verify independente:** quem confere não é quem fez. Um subagente que não viu a implementação recebe a spec, o plano e o diff desde o commit do plano, e dá PASS ou FAIL para cada AC com a evidência (o teste ou a sonda que mostrou o resultado). FAIL é corrigido com teste, com o seu ok, e vai para uma segunda rodada com um subagente novo. São no máximo duas rodadas; o que sobrar fica com você.
 
 ## Instalação
@@ -66,12 +67,12 @@ Com link simbólico, um `git pull` neste repositório já atualiza a skill. Se v
 
 ## Scripts de checagem
 
-A skill traz três scripts em Python (só biblioteca padrão, 3.8+) que o agente roda sozinho. Você também pode rodar na mão:
+A skill traz três scripts de validação em Python (só biblioteca padrão, 3.8+) que o agente roda sozinho. Você também pode rodar na mão:
 
 ```bash
-python3 skills/andy-refinement/scripts/check_spec.py   docs/refinement/minha-tarefa --require-approved
-python3 skills/andy-refinement/scripts/check_plan.py   docs/refinement/minha-tarefa --require-approved
-python3 skills/andy-refinement/scripts/check_verify.py docs/refinement/minha-tarefa
+python3 skills/andy-refinement/scripts/validate_spec.py   docs/refinement/minha-tarefa --require-approved
+python3 skills/andy-refinement/scripts/validate_plan.py   docs/refinement/minha-tarefa --require-approved
+python3 skills/andy-refinement/scripts/validate_verify.py docs/refinement/minha-tarefa
 ```
 
 Saída `0` passa, `1` tem problema para corrigir, `2` falta o arquivo.
@@ -86,9 +87,9 @@ A skill foi criada com a `skill-architect` e avaliada com a `skill-validator` do
 skills/
 └── andy-refinement/
     ├── SKILL.md       # fases, roteamento pelo progress.md e regras
-    ├── references/    # uma referência por fase, Jira, fatias verticais, decisions e progress
-    ├── assets/        # templates de spec, plan, verify, decisions e progress
-    ├── scripts/       # check_spec.py, check_plan.py, check_verify.py
+    ├── references/    # spec.md, plan.md, verify.md (uma por fase), memory.md, jira.md, vertical-slices.md
+    ├── assets/        # templates de spec, plan, verify, progress e STATE
+    ├── scripts/       # validate_spec.py, validate_plan.py, validate_verify.py
     └── evals/         # cases.json
 ```
 

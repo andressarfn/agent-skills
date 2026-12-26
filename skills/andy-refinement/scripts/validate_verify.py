@@ -2,7 +2,7 @@
 """Deterministic checks for an andy-refinement verify.md.
 
 Usage:
-    python3 check_verify.py docs/refinement/<task> [--json]
+    python3 validate_verify.py docs/refinement/<task> [--json]
 
 Checks the latest round in verify.md against the acceptance criteria in spec.md.
 

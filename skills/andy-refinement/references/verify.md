@@ -4,11 +4,11 @@ Read this when the user comes back after implementing, or `progress.md` says `im
 
 ### Step 0: Resume
 
-Read `progress.md`, `decisions.md`, `spec.md`, `plan.md` and, if it exists, `verify.md`. If `verify.md` holds a round that is not closed, continue it; never start a third round.
+Read `progress.md`, `spec.md`, `plan.md`, `docs/refinement/STATE.md` and, if it exists, `verify.md`. If `verify.md` holds a round that is not closed, continue it; never start a third round.
 
 ### Step 1: Check that there is something to verify
 
-1. Run `scripts/check_plan.py <task-dir> --require-approved`. If the plan is not approved, stop and route back to the plan phase.
+1. Run `scripts/validate_plan.py <task-dir> --require-approved`. If the plan is not approved, stop and route back to the plan phase.
 2. Take the base from the `Plan commit` line of `progress.md`. If it is missing, ask the user for the base branch or commit.
 3. Run `git log --oneline <base>..HEAD` and `git status --short`. If there are no commits after the base, the implementation is not there yet: say so and stop. If the tree has uncommitted changes, ask the user to commit or stash them first, because the verifier checks commits, not a moving tree.
 4. Record `HEAD` as the head commit for this round.
@@ -32,7 +32,7 @@ Without subagents, ask the user to run the prompt in a new session and paste the
 
 ### Step 3: Write verify.md
 
-Copy `assets/verify-template.md` to `docs/refinement/<task>/verify.md` (or add a new round section to it) and fill it from the verifier's answer, without changing a verdict. Set `**Verdict**` to `FAIL` if any AC is FAIL, otherwise `PASS`. Run `scripts/check_verify.py <task-dir>` and fix every error until it exits `0`. Set `progress.md` to `verifying`.
+Copy `assets/verify-template.md` to `docs/refinement/<task>/verify.md` (or add a new round section to it) and fill it from the verifier's answer, without changing a verdict. Set `**Verdict**` to `FAIL` if any AC is FAIL, otherwise `PASS`. Run `scripts/validate_verify.py <task-dir>` and fix every error until it exits `0`. Set `progress.md` to `verifying`.
 
 ### Step 4: Fix the FAILs
 
@@ -44,7 +44,7 @@ Otherwise present each FAIL with its evidence and the fix you propose, and ask t
 2. One commit per fix, following the repository's convention, with the AC it closes in the message.
 3. When all are fixed, run Steps 1 to 3 again as round 2 with a new fresh subagent.
 
-Stop after round 2. A FAIL left after it goes to the user with its evidence; never mark it PASS yourself. A finding the user decides to accept is written in `decisions.md` with their words, and stays FAIL in `verify.md` with a note.
+Stop after round 2. A FAIL left after it goes to the user with its evidence; never mark it PASS yourself. A finding the user decides to accept is quoted under `## Answers` in `spec.md` with their words, and stays FAIL in `verify.md` with a note.
 
 ### Step 5: Close the phase
 

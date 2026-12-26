@@ -5,7 +5,7 @@ Stage 1 runs at the end of the research and spec phase, Stage 2 at the end of th
 ## Contents
 
 1. The flow on the board
-2. Team conventions file
+2. Team conventions in STATE.md
 3. Read before proposing
 4. Stage 1: after the spec
 5. Stage 2: after the plan
@@ -19,14 +19,14 @@ Stage 1 runs at the end of the research and spec phase, Stage 2 at the end of th
 Refinamento técnico ──(spec approved, user's yes)──► Pronto para desenvolvimento ──(plan approved, user's yes)──► Backlog da sprint
 ```
 
-The status names above are the team's defaults. The exact names and transitions live in `docs/refinement/jira.md`.
+The status names above are the team's defaults. The exact names and transitions live in `docs/refinement/STATE.md`, section `## Jira conventions`.
 
-## 2. Team conventions file
+## 2. Team conventions in STATE.md
 
-`docs/refinement/jira.md` keeps what is the same for every task, so the user answers it once. It is committed with the rest of `docs/refinement/`. Read it first. If it does not exist, ask the questions it answers when they first come up, then create it. Example with made-up values:
+The `## Jira conventions` section of `docs/refinement/STATE.md` keeps what is the same for every task, so the user answers it once. It is committed with the rest of `docs/refinement/`. Read it first. If a line is empty, ask its question when it first comes up, then fill it. Example with made-up values:
 
 ```markdown
-# Jira conventions
+## Jira conventions
 
 - **Project**: PAY
 - **Subtask type**: Sub-task
@@ -38,7 +38,7 @@ The status names above are the team's defaults. The exact names and transitions 
 - **Description format**: markdown
 ```
 
-Every line is a convention the user confirmed in their own words. Never fill a line from a guess; ask. When the user changes one, update the line and append a decision to the task's `decisions.md`.
+Every line is a convention the user confirmed in their own words. Never fill a line from a guess; ask. When the user changes one, update the line and quote their words under `## Answers` in the task's `spec.md`.
 
 ## 3. Read before proposing
 

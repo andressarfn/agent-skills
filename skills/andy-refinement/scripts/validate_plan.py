@@ -2,7 +2,7 @@
 """Deterministic checks for an andy-refinement plan.md.
 
 Usage:
-    python3 check_plan.py docs/refinement/<task> [--spec-only | --require-approved] [--json]
+    python3 validate_plan.py docs/refinement/<task> [--spec-only | --require-approved] [--json]
 
 Exit codes:
     0  every check passes

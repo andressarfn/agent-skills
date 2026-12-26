@@ -42,6 +42,10 @@ Why it matters now and for whom. Quote the source when the reason came from some
 
 Only new design the code would not reveal (new contract, new state, migration). Delete this section when there is none.
 
+## Answers
+
+- None
+
 ## Open questions
 
 - None
