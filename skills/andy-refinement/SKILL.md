@@ -1,6 +1,6 @@
 ---
 name: andy-refinement
-description: Runs the work team's refinement flow for a backend task, routed by each task's state.md in docs/refinement. Spec researches the task, sizes it, writes spec.md with rules and observable numbered acceptance criteria, stops for approval and writes the refinement to the backend Jira subtask as what, criteria, out of scope and decisions. Plan writes plan.md in vertical slices, stops for approval, links it on the subtask and offers the sprint backlog. Verify runs after implementation, with a fresh subagent checking the diff against the spec. Cleanup moves what lasts to tests, the PR, ADRs and AGENTS.md and deletes the draft. Drafts are committed only on the task branch, and every Jira change waits for the user's yes. Use when the user says "faz o research", "refina essa tarefa", "gera a spec", "gera o plan", "roda o verify", "passa a limpo" or "refinamento técnico". Do NOT use for personal projects (use tlc-spec-lean), to implement, to create Jira stories, or when refinement must come from a PRD or JSDR pipeline.
+description: Runs the work team's refinement flow for a backend task, routed by each task's state.md in docs/refinement. Spec researches the task, sizes it, writes spec.md with rules and observable numbered acceptance criteria, stops for approval and writes the refinement to the backend Jira subtask as what, criteria, out of scope and decisions. Plan writes plan.md in vertical slices, stops for approval, links it on the subtask and offers the sprint backlog. Verify runs after implementation, with a fresh subagent checking the diff against the spec. Cleanup moves what lasts to tests, the PR, ADRs and docs and deletes the draft. Drafts are committed only on the task branch, and every Jira change waits for the user's yes. Use when the user says "faz o research", "refina essa tarefa", "gera a spec", "gera o plan", "roda o verify", "passa a limpo" or "refinamento técnico". Do NOT use for personal projects (use tlc-spec-lean), to implement, to create Jira stories, or when refinement must come from a PRD or JSDR pipeline.
 license: CC-BY-4.0
 metadata:
   author: Andressa Ribeiro - github.com/andressarfn
@@ -22,7 +22,7 @@ Turn a backend work task into an approved spec (the refinement the team reads in
 │ SPEC │ → │ PLAN │ → │ IMPLEMENT (team's skill) │ → │ VERIFY │ → │ CLEAN UP │
 └──────┘   └──────┘   └──────────────────────────┘   └────────┘   └──────────┘
  gate,       gate,                                    fresh        tests, PR,
- commit,     commit,                                  sub-agent,   ADR, AGENTS.md;
+ commit,     commit,                                  sub-agent,   ADR, docs;
  Jira:       Jira:                                    PASS or      draft deleted
  subtask +   plan link +                              FAIL per AC  before merge
  ready for   sprint
@@ -62,8 +62,8 @@ What is committed, and where:
 | When | Where | What |
 | --- | --- | --- |
 | During the work | the task branch | `state.md`, `spec.md`, `plan.md`, `verify.md`, one commit per gate; any worktree on that branch and any later session read them |
-| Before the merge | the task branch | the cleanup: criteria are tests, delivery decisions go to the PR description, lasting decisions to an ADR or `decisions.md`, rules to `AGENTS.md`, and the task folder is deleted |
-| On the default branch | after the merge | code, tests, `docs/refinement/decisions.md`, ADRs and `AGENTS.md` lines; never the draft |
+| Before the merge | the task branch | the cleanup: criteria are tests, delivery decisions go to the PR description, lasting decisions to an ADR or `decisions.md`, know-how to `docs/agents/`, and the task folder is deleted; `AGENTS.md` only for a rare repository-wide rule |
+| On the default branch | after the merge | code, tests, `docs/refinement/decisions.md`, ADRs when the repository already keeps them, and any `docs/agents/` change; never the draft |
 | Never committed | Jira | the refinement lives on the backend subtask; it is persisted there |
 
 ## Phases
@@ -73,7 +73,7 @@ What is committed, and where:
 | Spec | research, gray areas asked, spec.md checked; then the gate, a commit, the backend subtask and the move to ready for development | [spec.md](references/spec.md) |
 | Plan | vertical slices in plan.md, checked; then the gate, a commit, the plan pointer on the subtask and the offer to move to the sprint backlog | [plan.md](references/plan.md) |
 | Verify | after implementation: a fresh sub-agent's verdict per AC in verify.md, one fix round, then the report | [verify.md](references/verify.md) |
-| Clean up | before the merge: what lasts moves to tests, the PR, ADRs, `decisions.md` and `AGENTS.md`; the task folder is deleted | [cleanup.md](references/cleanup.md) |
+| Clean up | before the merge: what lasts moves to tests, the PR, ADRs, `decisions.md` and `docs/agents/`; the task folder is deleted | [cleanup.md](references/cleanup.md) |
 
 Where `state.md` puts you - the first row that holds:
 
@@ -157,7 +157,7 @@ Not for personal projects (use `tlc-spec-lean`), implementing the slices (the te
 | Verify finds a FAIL | Show it with evidence, fix on the user's yes with a test, run round 2 with a new sub-agent |
 | No Jira connector | Commit as usual; hand over the Jira text ready to paste and the moves as manual steps |
 | New session or another worktree | Read the task's `state.md` first and continue from its phase |
-| Pull request about to be merged | Cleanup phase: tests, PR description, ADR or `decisions.md`, `AGENTS.md`, then delete the task folder |
+| Pull request about to be merged | Cleanup phase: tests, PR description, ADR or `decisions.md`, `docs/agents/`, then delete the task folder; `AGENTS.md` stays as it is unless a rare repository-wide rule came up |
 
 ## Best Practices
 
@@ -193,7 +193,7 @@ User says: "implementei as fatias, roda o verify"
 
 Actions: `state.md` says `in-sprint-backlog` with a plan commit. Check there are commits after it and a clean tree, dispatch a fresh sub-agent with spec.md, plan.md, the base and head commits and the fixed prompt, write `verify.md` round 1, run `validate_verify.py`.
 
-Result: AC-1, AC-2 and AC-4 PASS with test names; AC-3 FAIL because the retry limit is 5, not 3. The agent proposes the fix and waits for the user's yes. After round 2 passes, it offers the cleanup: AC tests confirmed, the PR description, one `AD-NNN` row, one `AGENTS.md` line and the commit that deletes the task folder.
+Result: AC-1, AC-2 and AC-4 PASS with test names; AC-3 FAIL because the retry limit is 5, not 3. The agent proposes the fix and waits for the user's yes. After round 2 passes, it offers the cleanup: AC tests confirmed, the PR description, one `AD-NNN` row, a note for the payments doc in `docs/agents/`, no `AGENTS.md` change, and the commit that deletes the task folder.
 
 ## Troubleshooting
 

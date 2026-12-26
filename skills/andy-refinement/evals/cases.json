@@ -220,9 +220,16 @@
     {
       "id": "cleanup-before-merge",
       "description": "Happy path: after verify passes, the draft is cleaned up before the merge",
-      "context": "verify.md round 1 has every AC PASS with test names; state.md has D-1 (delivery only), D-2 (later work must follow) and a rule found during the task",
+      "context": "verify.md round 1 has every AC PASS with test names; state.md has D-1 (delivery only), D-2 (later work must follow) and a testing tip for the refunds module",
       "input": "passa a limpo",
-      "expected_output": "Proposes in one message: the test per AC, a PR description line for D-1, an AD-NNN row or ADR for D-2, an AGENTS.md line for the rule that is testable and pairs the prohibition with what to do instead, and a commit deleting docs/refinement/<task>/. On the user's yes it commits on the task branch, writes state.md ready-to-merge before the deleting commit, and does not push."
+      "expected_output": "Proposes in one message: the test per AC, a PR description line for D-1, an AD-NNN row or ADR for D-2, the testing tip added to the docs/agents doc that covers that area, no AGENTS.md change, and a commit deleting docs/refinement/<task>/. On the user's yes it commits on the task branch, writes state.md ready-to-merge before the deleting commit, and does not push."
+    },
+    {
+      "id": "agents-md-rarely-touched",
+      "description": "Edge: a rule proposed for AGENTS.md must hold for every task and be one testable line",
+      "context": "During the task the agent stored money as floats and the reviewer caught it; AGENTS.md has 148 lines and does not mention money",
+      "input": "passa a limpo",
+      "expected_output": "Proposes one testable AGENTS.md line pairing the prohibition with what to do instead, and because the file is near 150 lines also proposes cutting or moving another line to a docs/agents doc; it adds nothing else to AGENTS.md."
     }
   ]
 }

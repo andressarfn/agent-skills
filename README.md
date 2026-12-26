@@ -19,7 +19,7 @@ Fase 1: research ► spec ► você aprova ► commit ► refinamento na subtask
 Fase 2: plano ► você aprova ► commit ► "movo para o backlog da sprint e atribuo?"
         ── skill de implement do trabalho constrói as fatias ──
 Fase 3: verify ► subagente sem contexto confere spec, plano e diff ► PASS ou FAIL por AC ► corrige ► commit
-Fase 4: passa a limpo ► critérios viram testes, decisões vão para o PR, ADR ou decisions.md, regras para o AGENTS.md ► apaga o rascunho
+Fase 4: passa a limpo ► critérios viram testes, decisões vão para o PR, ADR ou decisions.md, know-how para docs/agents ► apaga o rascunho
 ```
 
 Antes da spec, a skill mede o tamanho do trabalho. Bug de correção óbvia e sem regra nova pula a spec: vai direto para um teste que falha e a correção. Trabalho que não cabe num PR revisável, numa sessão, ou que junta dois comportamentos, vira mais de uma task: cada uma é uma fatia vertical que funciona sozinha, com os ACs dela, e vira uma subtask de backend. A skill propõe o corte e você aprova o corte, não os passos.
@@ -45,11 +45,33 @@ A spec é rascunho: vale enquanto o trabalho dura e não chega na main.
 | Quando | Onde | O quê |
 | --- | --- | --- |
 | Durante o trabalho | branch da tarefa, com a chave da história | `state.md`, `spec.md`, `plan.md` e `verify.md`, um commit por aprovação |
-| Antes do merge | branch da tarefa | a limpeza: critérios viram testes, decisões da entrega vão para a descrição do PR, decisões que ficam vão para um ADR ou para o `decisions.md`, regras vão para o `AGENTS.md`, e a pasta da tarefa é apagada |
-| Na main | depois do merge | código, testes, `docs/refinement/decisions.md`, ADRs e as linhas novas do `AGENTS.md`; nunca o rascunho |
+| Antes do merge | branch da tarefa | a limpeza: critérios viram testes, decisões da entrega vão para a descrição do PR, decisões que ficam vão para um ADR ou para o `decisions.md`, o know-how de um tipo de tarefa vai para um doc em `docs/agents/`, e a pasta da tarefa é apagada |
+| Na main | depois do merge | código, testes, `docs/refinement/decisions.md`, ADRs (se o repositório já tem a pasta) e o que mudou em `docs/agents/`; nunca o rascunho. O `AGENTS.md` só muda no caso raro descrito abaixo |
 | Nunca commitado | Jira | o refinamento fica guardado na subtask de backend |
 
 Uma spec velha na main não quebra nada, mas vira contexto errado para o próximo agente. Por isso a skill commita o que dura, não o rascunho.
+
+Como fica a estrutura, antes e depois da limpeza:
+
+```
+Durante o trabalho (branch feature/PAY-1234-...):
+docs/refinement/
+├── decisions.md
+└── PAY-1234/
+    ├── state.md
+    ├── spec.md
+    ├── plan.md
+    └── verify.md
+
+Depois da limpeza (o que chega na main):
+docs/refinement/
+└── decisions.md          # decisões que valem para as próximas tarefas (AD-NNN) e convenções do Jira
+docs/adr/                 # um ADR novo, só se o repositório já tem a pasta de ADRs
+docs/agents/              # o know-how de um tipo de tarefa, se a tarefa ensinou algo
+tests/                    # um teste para cada AC
+```
+
+A pasta `PAY-1234/` some da main, mas continua no histórico da branch, e o refinamento continua na subtask do Jira.
 
 A estrutura segue a da [tlc-spec-lean](https://github.com/tech-leads-club/agent-skills), com uma diferença: além do `decisions.md` do repositório todo, com as decisões que as próximas tarefas precisam seguir, cada tarefa tem o próprio `state.md` com o estado e as decisões dela.
 
@@ -66,7 +88,7 @@ Regras principais:
 - **Alinhada com a skill de implement do time:** a skill lê por completo os docs de arquitetura do repositório antes da spec e do plano, e registra quais leu na linha "Docs read". O refinamento vai para a subtask no formato do template de story do time, com contrato e regras de validação, para a implement usar como spec principal. O plan.md sai como rascunho do plano dela: casos de uso, camadas, branch com a chave da história (é por ela que a implement acha o card), mudanças de dados, testes e esboço do PR. A história nunca passa do backlog da sprint: Em desenvolvimento e Code review ficam com as skills de implement e de PR.
 - **Nada interno neste repositório:** os caminhos do template de story, dos docs de arquitetura e os nomes dos status ficam em `docs/refinement/decisions.md`, no repositório do trabalho. A skill pergunta uma vez e guarda lá.
 - **Verify independente:** quem confere não é quem fez. Um subagente que não viu a implementação recebe a spec, o plano e o diff desde o commit do plano, e dá PASS ou FAIL para cada AC com a evidência (o teste ou a sonda que mostrou o resultado). FAIL é corrigido com teste, com o seu ok, e vai para uma segunda rodada com um subagente novo. São no máximo duas rodadas; o que sobrar fica com você.
-- **Regras para o AGENTS.md:** uma regra descoberta na tarefa vira uma linha curta e testável, e cada "nunca" vem com o que fazer no lugar, porque só proibição deixa o agente travado.
+- **AGENTS.md só em caso raro:** ele é carregado em toda conversa, então cada linha custa sempre. A limpeza não mexe nele por padrão. Ela só propõe uma linha quando a regra vale para qualquer tarefa do repositório, o agente errou nela (ou erraria sem ela), cabe numa linha testável e ainda não está lá. Cada "nunca" vem com o que fazer no lugar. O saber de um tipo de tarefa vai para um doc em `docs/agents/`, e com o arquivo perto de 150 linhas a skill propõe cortar ou mover algo em vez de acrescentar.
 
 ## Repositório IA first
 

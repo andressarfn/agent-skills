@@ -57,7 +57,7 @@ The first file the model reads to orient itself in a task. Create it from `asset
 | `implementing` | Slices being built, one commit each | team's implementation skill |
 | `verifying` | A fresh subagent checks the diff against spec and plan; FAILs being fixed | verify |
 | `verified` | verify.md has every AC PASS at the recorded head commit | verify |
-| `cleaning-up` | Durable parts moving to tests, the PR description, ADRs, `decisions.md` and `AGENTS.md` | cleanup |
+| `cleaning-up` | Durable parts moving to tests, the PR description, ADRs, `decisions.md` and `docs/agents/` | cleanup |
 | `ready-to-merge` | Durable parts committed; the task folder is deleted in the next commit | cleanup |
 
 Always update `Last updated` and `Next step`. Set `Blocked on` to the question or person when the task cannot move. `Jira story` holds the story key the user gave (`PAY-1234`) or `none`. `Jira subtask` holds the backend subtask key once Stage 1 creates or finds it. `Plan commit` holds the commit that recorded the plan approval; the verify phase diffs from it.
