@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic checks for a andy-plan-builder plan.md.
+"""Deterministic checks for an andy-refinement plan.md.
 
 Usage:
     python3 check_plan.py docs/refinement/<task> [--spec-only | --require-approved] [--json]
@@ -107,7 +107,7 @@ def check_spec(task_dir: Path, errors: list[str]) -> tuple[int, list[int]]:
         errors.append(f"spec.md not found or unreadable at {spec_path}")
         return 2, []
     if not any(APPROVED_LINE.match(line.strip()) for line in spec_text.splitlines()):
-        errors.append("spec is not approved: no '**Approved**: YYYY-MM-DD - user: \"...\"' line. Run andy-spec-builder's gate first")
+        errors.append("spec is not approved: no '**Approved**: YYYY-MM-DD - user: \"...\"' line. Approve the spec first")
     acs = spec_acs(spec_text)
     if not acs:
         errors.append("spec.md has no acceptance criteria under '## Acceptance criteria'")
@@ -195,7 +195,7 @@ def run(task_dir: Path, spec_only: bool, require_approved: bool = False) -> tupl
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check a andy-plan-builder plan.md against its spec.md")
+    parser = argparse.ArgumentParser(description="Check an andy-refinement plan.md against its spec.md")
     parser.add_argument("task_dir", help="Task folder, e.g. docs/refinement/my-task")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--spec-only", action="store_true", help="Only check that spec.md is approved and has ACs")

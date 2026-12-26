@@ -1,6 +1,6 @@
 # Publishing the refinement to Jira
 
-The same file ships with `andy-spec-builder` and `andy-plan-builder`. Stage 1 runs at the end of `andy-spec-builder`, Stage 2 at the end of `andy-plan-builder`. Stage 1 writes the backend technical refinement; Stage 2 only moves the story into the sprint. Front-end subtasks and story creation are out of scope.
+Stage 1 runs at the end of the research and spec phase, Stage 2 at the end of the plan phase. Stage 1 writes the backend technical refinement; Stage 2 only moves the story into the sprint. Front-end subtasks and story creation are out of scope.
 
 ## Contents
 

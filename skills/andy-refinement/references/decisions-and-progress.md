@@ -25,18 +25,19 @@ Rules:
 
 `progress.md` holds only where the task stands now. Overwrite it; history lives in `decisions.md` and git. It is committed with the rest of the task folder at each approval.
 
-| Phase | Meaning | Written by |
+| Phase | Meaning | Written in |
 | --- | --- | --- |
-| `research` | Reading sources and asking gray areas | andy-spec-builder |
-| `spec-awaiting-approval` | spec.md passes the check; waiting for the user | andy-spec-builder |
-| `spec-approved` | Approval line recorded in spec.md and committed | andy-spec-builder |
-| `ready-for-development` | Spec committed, refinement on the backend subtask, story moved to ready for development | andy-spec-builder |
-| `plan-ready` | plan.md written and checked; waiting for the user | andy-plan-builder |
-| `plan-approved` | Approval line recorded in plan.md and committed | andy-plan-builder |
-| `in-sprint-backlog` | Story moved to the sprint backlog and assigned; the plan stays in the repository | andy-plan-builder |
-| `implementing` | Slices being built, one commit each | implementation skill |
-| `verifying` | Independent check against spec and plan | verify skill |
+| `research` | Reading sources and asking gray areas | research and spec |
+| `spec-awaiting-approval` | spec.md passes the check; waiting for the user | research and spec |
+| `spec-approved` | Approval line recorded in spec.md and committed | research and spec |
+| `ready-for-development` | Spec committed, refinement on the backend subtask, story moved to ready for development | research and spec |
+| `plan-ready` | plan.md written and checked; waiting for the user | plan |
+| `plan-approved` | Approval line recorded in plan.md and committed | plan |
+| `in-sprint-backlog` | Story moved to the sprint backlog and assigned; the plan stays in the repository | plan |
+| `implementing` | Slices being built, one commit each | team's implementation skill |
+| `verifying` | A fresh subagent checks the diff against spec and plan; FAILs being fixed | verify |
+| `verified` | verify.md has every AC PASS at the recorded head commit | verify |
 
 Always update `Last updated` and `Next step`. Set `Blocked on` to the question or person when the task cannot move.
 
-`Jira story` holds the story key the user gave in Step 1 (`PAY-1234`) or `none`. `Jira subtask` holds the backend subtask key once Stage 1 creates or finds it.
+`Jira story` holds the story key the user gave in Step 1 (`PAY-1234`) or `none`. `Jira subtask` holds the backend subtask key once Stage 1 creates or finds it. `Plan commit` holds the commit that recorded the plan approval; the verify phase diffs from it.

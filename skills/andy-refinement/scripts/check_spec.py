@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic checks for a andy-spec-builder spec.md.
+"""Deterministic checks for an andy-refinement spec.md.
 
 Usage:
     python3 check_spec.py docs/refinement/<task> [--require-approved] [--json]
@@ -159,7 +159,7 @@ def check(task_dir: Path, require_approved: bool) -> tuple[int, list[str], list[
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check a andy-spec-builder spec.md")
+    parser = argparse.ArgumentParser(description="Check an andy-refinement spec.md")
     parser.add_argument("task_dir", help="Task folder, e.g. docs/refinement/my-task (or the spec.md path)")
     parser.add_argument("--require-approved", action="store_true", help="Fail unless the approval line is present")
     parser.add_argument("--json", action="store_true", help="Print the result as JSON")
