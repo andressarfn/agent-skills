@@ -1,10 +1,10 @@
 ---
 name: andy-spec-builder
-description: Researches a task from a plain request, ticket, thread or codebase and writes spec.md with the problem, the why, business rules, what is allowed and not allowed, and numbered verifiable acceptance criteria (AC-1, AC-2...), logs decisions in an append-only decisions.md and stops for human approval. Works without a PRD or JSDR. Use when the user says "research this task", "refine this task", "write the spec", "create spec.md", "spec this feature", "faz o research", "refina essa tarefa", "gera a spec", or starts the research phase of a research, plan, implement, verify flow. Do NOT use to write plan.md (use andy-plan-builder), to implement or verify code, or when the refinement must come from an existing PRD or JSDR pipeline.
+description: Researches a task from a plain request, ticket, thread or codebase and writes spec.md with the problem, the why, business rules, what is allowed and not allowed, and numbered verifiable acceptance criteria (AC-1, AC-2...), logs decisions in an append-only decisions.md and stops for human approval; after approval it commits the refinement, writes it to the backend Jira subtask and moves the story to ready for development, each Jira change only on the user's yes. Built for work tasks, without a PRD or JSDR. Use when the user says "research this task", "refine this task", "write the spec", "create spec.md", "spec this feature", "faz o research", "refina essa tarefa", "gera a spec", "refinamento técnico", or starts the research phase of a research, plan, implement, verify flow. Do NOT use to write plan.md (use andy-plan-builder), for personal projects (use tlc-spec-lean), to implement or verify code, or when the refinement must come from an existing PRD or JSDR pipeline.
 license: CC-BY-4.0
 metadata:
   author: Andressa Ribeiro - github.com/andressarfn
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Andy Spec Builder
@@ -13,23 +13,24 @@ Turn a task into one spec a human approves before anyone plans or writes code.
 
 ## Purpose
 
-The research phase decides what to build and why. Its only output is `.refinement/<task>/spec.md`: what was researched and what was decided, written as requirements, not as a file-by-file recipe. A spec that leaves a product decision open, or an acceptance criterion that one run cannot settle, turns into a guess during implementation. This skill closes those gaps and then stops.
+The research phase decides what to build and why. Its only output is `docs/refinement/<task>/spec.md`: what was researched and what was decided, written as requirements, not as a file-by-file recipe. A spec that leaves a product decision open, or an acceptance criterion that one run cannot settle, turns into a guess during implementation. This skill closes those gaps, records the approval in the repository and in Jira, and then stops.
 
 ## Overview
 
 ```
-RESUME? → SET UP → RESEARCH → ASK → WRITE SPEC → CHECK → HUMAN GATE (stop)
-                                                              ↓ approved
-                                                         andy-plan-builder
+RESUME? → SET UP → RESEARCH → ASK → WRITE SPEC → CHECK → HUMAN GATE → COMMIT → JIRA → ASK TO PLAN
+                                                                                            ↓ yes
+                                                                                   andy-plan-builder
 ```
 
-All state lives in files, so the work survives a compaction or a new session:
+All state lives in files committed to the work repository, so the work survives a compaction or a new session and any worktree can read it:
 
 ```
-.refinement/<task>/
+docs/refinement/<task>/
 ├── spec.md        # problem, why, rules, allowed and not allowed, AC-1..N
 ├── decisions.md   # append-only log D-001, D-002...
 └── progress.md    # current phase and next step (overwritten)
+docs/refinement/jira.md  # team Jira conventions, shared by every task (asked once)
 ```
 
 `plan.md`, `verify.md` and the implementation belong to other skills. This skill never writes them.
@@ -43,7 +44,8 @@ All state lives in files, so the work survives a compaction or a new session:
 
 ## Do NOT Use For
 
-- Writing `plan.md` from an approved spec, or publishing the refinement to Jira → use `andy-plan-builder`
+- Writing `plan.md` from an approved spec → use `andy-plan-builder`
+- Personal projects → use `tlc-spec-lean`; these skills follow the work team's flow
 - Implementing or verifying code → use the implementation or verify skill
 - Refinement that must follow an existing PRD or JSDR pipeline → use that pipeline's skill
 - Questions that need an answer, not a spec ("how does X work?")
@@ -52,10 +54,10 @@ All state lives in files, so the work survives a compaction or a new session:
 
 ```bash
 # After writing or editing spec.md
-python3 "<skill-dir>/scripts/check_spec.py" .refinement/<task>
+python3 "<skill-dir>/scripts/check_spec.py" docs/refinement/<task>
 
 # Confirm the spec carries the approval line (used before planning)
-python3 "<skill-dir>/scripts/check_spec.py" .refinement/<task> --require-approved
+python3 "<skill-dir>/scripts/check_spec.py" docs/refinement/<task> --require-approved
 ```
 
 Resolve `<skill-dir>` as the folder that contains this `SKILL.md`. Python 3.8+, standard library only. Exit codes: `0` pass, `1` problems found, `2` spec.md missing. On Windows use `python` or `py -3`.
@@ -64,15 +66,15 @@ Resolve `<skill-dir>` as the folder that contains this `SKILL.md`. Python 3.8+, 
 
 ### Step 0: Resume if the task already exists
 
-If `.refinement/<task>/` exists, read `progress.md`, `decisions.md` and `spec.md` before anything else, and continue from the phase `progress.md` names. Never start a second spec for the same task. If `progress.md` says `spec-approved` or later, the research is done: tell the user and point to `andy-plan-builder`.
+If `docs/refinement/<task>/` exists, read `progress.md`, `decisions.md` and `spec.md` before anything else, and continue from the phase `progress.md` names. Never start a second spec for the same task. If `progress.md` says `spec-approved` or later, the research is done: tell the user and point to `andy-plan-builder`.
 
 ### Step 1: Set up the task folder
 
 1. Pick a task slug in kebab-case from the ticket id or title (`pay-1234-refund-retry`, `export-orders-csv`). Ask only if two slugs are equally plausible.
-2. Create `.refinement/<task>/` at the repository root (or the current folder when there is no repository).
+2. Create `docs/refinement/<task>/` at the repository root (or the current folder when there is no repository).
 3. Create `decisions.md` and `progress.md` from `assets/decisions-template.md` and `assets/progress-template.md`. Set the phase to `research`.
 4. Ask whether the task already has a Jira story, and its key (`PAY-1234`). Usually the story exists and its subtasks do not. Record the answer on the `Jira story` line of `progress.md` (`PAY-1234` or `none`). Do not write to Jira here: `andy-plan-builder` publishes the refinement after the plan is approved.
-5. `.refinement/` is working state and does not need to be committed. If the repository does not ignore it, mention that once to the user; do not edit `.gitignore` unless they ask.
+5. `docs/refinement/` is committed to the repository, so every worktree and every later session can read it. Commits happen at the approval steps below, never during research.
 
 ### Step 2: Research
 
@@ -95,7 +97,7 @@ A gray area is a decision that belongs to the user, has more than one defensible
 
 ### Step 4: Write spec.md
 
-Copy `assets/spec-template.md` to `.refinement/<task>/spec.md` and fill it. Section headings stay in English; prose follows the user's language. Rules for the content:
+Copy `assets/spec-template.md` to `docs/refinement/<task>/spec.md` and fill it. Section headings stay in English; prose follows the user's language. Rules for the content:
 
 - **Problem and Why**: the pain today and the reason it matters now, in plain words. Quote the source when the reason came from someone.
 - **Business rules**: one rule per line, `BR-1`, `BR-2`. A rule says what must hold, not where the code goes.
@@ -126,10 +128,22 @@ Only when the user approves in their own words:
 
 1. Replace the `**Status**: draft` line in `spec.md` with `**Approved**: YYYY-MM-DD - user: "their exact words"`. Never write an approval the user did not give.
 2. Append a decision entry for the approval to `decisions.md`.
-3. Set `progress.md` to `spec-approved` with next step `run andy-plan-builder`.
+3. Set `progress.md` to `spec-approved`.
 4. Run `scripts/check_spec.py --require-approved` and confirm it exits `0`.
 
 If the user asks for changes instead, apply them, log each one in `decisions.md`, and return to Step 5.
+
+### Step 8: Commit the refinement
+
+Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/jira.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> spec approved`. Commit on the current branch, locally. Never push: pushing needs the user's go-ahead for that action. Tell the user the commit hash and branch, because other worktrees see the files once they are on that branch or it is merged.
+
+### Step 9: Publish the spec to Jira
+
+Read `references/jira-refinement.md`, section "Stage 1: after the spec", and follow it. In short: read the story from the `Jira story` line, find or propose the backend subtask with the refinement text, and propose moving the story from the technical refinement status to ready for development. Show every change at once and make them only on the user's yes in this session. Without a Jira connector, hand over the text ready to paste and the steps. Set `progress.md` to `ready-for-development` once the story moved, and commit the updated `progress.md` the same way as Step 8.
+
+### Step 10: Ask whether to plan
+
+Ask the user whether to make the plan now. On yes, hand over to `andy-plan-builder`. On no, set the next step in `progress.md` to `run andy-plan-builder` and stop. Do not write `plan.md` here.
 
 ## Common Use Cases
 
@@ -140,6 +154,8 @@ If the user asks for changes instead, apply them, log each one in `decisions.md`
 | User says "just write the spec, no questions" | Write it with your recommended defaults, list every default under Open questions, and still stop at the gate |
 | Task too big for one spec | Say what makes it big and propose a split by outcome; each part gets its own task folder |
 | Session compacted mid-research | Step 0: reread progress.md, decisions.md and spec.md, then continue |
+| Story is not in the technical refinement status | Write the subtask refinement on the user's yes, but do not move the story; say which status it is in |
+| No Jira connector in this session | Commit as usual, then give the refinement ready to paste and the move as a manual step |
 
 ## Best Practices
 
@@ -148,6 +164,7 @@ If the user asks for changes instead, apply them, log each one in `decisions.md`
 - **decisions.md is append-only.** To change a decision, add a new entry that supersedes the old one; never edit or delete an entry.
 - **Ask, do not assume.** An assumption that turns out wrong costs a rewrite; a question costs one message.
 - **Stop at the gate.** Planning before approval is the most common way this flow fails.
+- **Jira is read by the whole team.** Show every change before making it, and never write to Jira on an approval the user did not give in this session.
 
 ## Examples
 
@@ -156,7 +173,7 @@ If the user asks for changes instead, apply them, log each one in `decisions.md`
 User says: "faz o research pra gente permitir exportar pedidos em CSV no painel"
 
 Actions:
-1. Create `.refinement/export-orders-csv/` with `decisions.md` and `progress.md`.
+1. Create `docs/refinement/export-orders-csv/` with `decisions.md` and `progress.md`.
 2. Read the orders list endpoint, its filters and the permission checks.
 3. Ask: "1. Export respects the current filters? Recommended: yes, users expect what they see. 2. Row limit? Recommended: 50,000, the current page query times out above that."
 4. Log both answers as D-001 and D-002, write spec.md, run `check_spec.py` until it exits 0.
@@ -167,15 +184,15 @@ Result: spec.md with `AC-1: When a user with orders:read exports with filter sta
 
 User says: "aprovado, pode seguir"
 
-Actions: write `**Approved**: 2026-12-26 - user: "aprovado, pode seguir"` in spec.md, append the decision, set progress to `spec-approved`, run `check_spec.py --require-approved`.
+Actions: write `**Approved**: 2026-12-26 - user: "aprovado, pode seguir"` in spec.md, append the decision, run `check_spec.py --require-approved`, commit `docs/refinement/pay-1234-refund-retry/`, then read story PAY-1234 (status "Refinamento técnico", no backend subtask) and ask: "Can I create the subtask [BE] Retry failed refunds under PAY-1234 with this refinement, and move PAY-1234 to Pronto para desenvolvimento?"
 
-Result: the agent reports that the spec is approved and that the next step is `andy-plan-builder`. It does not write plan.md.
+Result: on "pode", both changes are made and read back, progress is `ready-for-development`, and the agent asks whether to make the plan now. It does not write plan.md.
 
 ### Example 3: Resume after compaction
 
 User says: "continua a spec do retry de reembolso"
 
-Actions: read `.refinement/pay-1234-refund-retry/progress.md` (phase `research`, next step "ask about max retries"), read decisions.md, ask the pending question.
+Actions: read `docs/refinement/pay-1234-refund-retry/progress.md` (phase `research`, next step "ask about max retries"), read decisions.md, ask the pending question.
 
 Result: work continues from the recorded step; nothing is researched twice.
 
@@ -185,7 +202,9 @@ Result: work continues from the recorded step; nothing is researched twice.
 
 **check_spec.py: vague acceptance criterion** — the AC uses a word like "properly" or "gracefully" or has no concrete value. Rewrite it as one observable outcome with the value that settles it.
 
-**check_spec.py: spec.md not found (exit 2)** — the path points to the wrong folder. Pass the task folder, `.refinement/<task>`, not the spec file's parent repository.
+**check_spec.py: spec.md not found (exit 2)** — the path points to the wrong folder. Pass the task folder, `docs/refinement/<task>`, not the spec file's parent repository.
+
+**A Jira write fails** (permission, required field, transition not offered) — report the item and Jira's message, keep what already succeeded, and give the text ready to paste for the rest. If the transition name differs, list the transitions Jira offers, ask which one, and save it in `docs/refinement/jira.md`.
 
 **The user wants to skip the gate** — explain in one line that the plan depends on the approved spec, offer a compressed review of the ACs only, and still wait for their words.
 
@@ -196,4 +215,5 @@ Result: work continues from the recorded step; nothing is researched twice.
 - `assets/spec-template.md` — the spec layout. Copy it in Step 4.
 - `assets/decisions-template.md` and `assets/progress-template.md` — starting files for Step 1.
 - `references/decisions-and-progress.md` — entry format for decisions.md and the phase values for progress.md. Read it before the first decision entry.
+- `references/jira-refinement.md` — the two Jira stages, the refinement template and the format of `docs/refinement/jira.md`. Read the Stage 1 section before Step 9.
 - `scripts/check_spec.py` — deterministic checks for sections, AC numbering, vague wording and the approval line. Run it; its messages say what to fix.

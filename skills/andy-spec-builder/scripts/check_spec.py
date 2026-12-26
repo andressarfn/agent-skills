@@ -2,7 +2,7 @@
 """Deterministic checks for a andy-spec-builder spec.md.
 
 Usage:
-    python3 check_spec.py .refinement/<task> [--require-approved] [--json]
+    python3 check_spec.py docs/refinement/<task> [--require-approved] [--json]
 
 Exit codes:
     0  spec passes every check
@@ -100,7 +100,7 @@ def check(task_dir: Path, require_approved: bool) -> tuple[int, list[str], list[
     if task_dir.name == "spec.md":
         spec_path = task_dir
     if not spec_path.is_file():
-        return 2, [f"spec.md not found at {spec_path}. Pass the task folder, e.g. .refinement/my-task"], []
+        return 2, [f"spec.md not found at {spec_path}. Pass the task folder, e.g. docs/refinement/my-task"], []
 
     try:
         text = spec_path.read_text(encoding="utf-8")
@@ -160,7 +160,7 @@ def check(task_dir: Path, require_approved: bool) -> tuple[int, list[str], list[
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check a andy-spec-builder spec.md")
-    parser.add_argument("task_dir", help="Task folder, e.g. .refinement/my-task (or the spec.md path)")
+    parser.add_argument("task_dir", help="Task folder, e.g. docs/refinement/my-task (or the spec.md path)")
     parser.add_argument("--require-approved", action="store_true", help="Fail unless the approval line is present")
     parser.add_argument("--json", action="store_true", help="Print the result as JSON")
     args = parser.parse_args(argv)

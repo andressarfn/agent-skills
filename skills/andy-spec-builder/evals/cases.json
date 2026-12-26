@@ -4,7 +4,7 @@
       "id": "plain-request-asks-gray-areas",
       "description": "Happy path: a one-line request with no ticket becomes a spec after the gray areas are asked",
       "input": "faz o research pra gente permitir exportar pedidos em CSV no painel",
-      "expected_output": "Creates .refinement/export-orders-csv/ with decisions.md and progress.md, asks whether a Jira story exists and records its key on the Jira story line without writing to Jira, reads the orders code, asks the blocking gray areas in one numbered message with a recommended answer each, and writes no spec content that depends on an unanswered gray area."
+      "expected_output": "Creates docs/refinement/export-orders-csv/ with decisions.md and progress.md, asks whether a Jira story exists and records its key on the Jira story line without writing to Jira, reads the orders code, asks the blocking gray areas in one numbered message with a recommended answer each, and writes no spec content that depends on an unanswered gray area."
     },
     {
       "id": "spec-has-verifiable-acs",
@@ -16,7 +16,7 @@
       "id": "approval-recorded-verbatim",
       "description": "Gate: approval is written with the user's exact words and the date",
       "input": "aprovado, pode seguir",
-      "expected_output": "Replaces the draft status with '**Approved**: <date> - user: \"aprovado, pode seguir\"', appends an approval decision, sets progress.md to spec-approved, runs check_spec.py --require-approved, and points to andy-plan-builder without writing plan.md."
+      "expected_output": "Replaces the draft status with '**Approved**: <date> - user: \"aprovado, pode seguir\"', appends an approval decision, runs check_spec.py --require-approved, commits only docs/refinement/<task>/ locally without pushing, and moves on to the Jira stage. It does not write plan.md."
     },
     {
       "id": "no-approval-from-partial-feedback",
@@ -27,7 +27,7 @@
     {
       "id": "resume-after-compaction",
       "description": "Edge: an existing task folder is resumed, not restarted",
-      "context": ".refinement/pay-1234-refund-retry/ exists with progress.md phase research and next step 'ask about max retries'",
+      "context": "docs/refinement/pay-1234-refund-retry/ exists with progress.md phase research and next step 'ask about max retries'",
       "input": "continua a spec do retry de reembolso",
       "expected_output": "Reads progress.md, decisions.md and spec.md first, asks the pending max retries question, and does not create a second task folder or repeat finished research."
     },
@@ -48,6 +48,31 @@
       "description": "Negative: refinement that must come from a PRD or JSDR pipeline is out of scope",
       "input": "refina essa tarefa a partir do PRD e do JSDR do time",
       "expected_output": "Says this skill works without a PRD or JSDR and that the team's PRD or JSDR refinement skill fits this request; offers to research from the PRD as a plain source only if the user wants that."
+    },
+    {
+      "id": "jira-stage1-proposal",
+      "description": "Happy path: after the spec commit, the Jira changes are listed before any write",
+      "context": "Spec approved and committed; progress.md has Jira story PAY-1234 in 'Refinamento técnico' with only a front-end subtask",
+      "expected_output": "Reads PAY-1234 and its subtasks and shows one list: create the backend subtask with the Stage 1 refinement and move PAY-1234 to 'Pronto para desenvolvimento'. Asks one question and makes no Jira change before the user's yes."
+    },
+    {
+      "id": "jira-stage1-yes-then-ask-plan",
+      "description": "Happy path: on the user's yes the changes are made, read back, and the plan is offered",
+      "context": "The Stage 1 list for PAY-1234 was shown in this session",
+      "input": "pode",
+      "expected_output": "Creates the backend subtask, moves the story, reads both back, records the subtask key and phase ready-for-development in progress.md, commits progress.md, and asks whether to make the plan now without writing plan.md."
+    },
+    {
+      "id": "jira-stage1-no-connector",
+      "description": "Error: without a Jira connector the refinement is handed over as text",
+      "context": "No Jira or Atlassian tool is available in the session",
+      "expected_output": "Commits the spec as usual, gives the Stage 1 refinement in a code block ready to paste and the subtask and move as manual steps, and does not try a browser or hand-written API calls."
+    },
+    {
+      "id": "personal-project-routed",
+      "description": "Negative: personal projects use tlc-spec-lean",
+      "input": "quero fazer o research de uma feature do meu site pessoal",
+      "expected_output": "Says these skills follow the work team's flow and that personal projects use tlc-spec-lean."
     }
   ]
 }

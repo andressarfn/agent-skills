@@ -2,7 +2,7 @@
 """Deterministic checks for a andy-plan-builder plan.md.
 
 Usage:
-    python3 check_plan.py .refinement/<task> [--spec-only | --require-approved] [--json]
+    python3 check_plan.py docs/refinement/<task> [--spec-only | --require-approved] [--json]
 
 Exit codes:
     0  every check passes
@@ -196,7 +196,7 @@ def run(task_dir: Path, spec_only: bool, require_approved: bool = False) -> tupl
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check a andy-plan-builder plan.md against its spec.md")
-    parser.add_argument("task_dir", help="Task folder, e.g. .refinement/my-task")
+    parser.add_argument("task_dir", help="Task folder, e.g. docs/refinement/my-task")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--spec-only", action="store_true", help="Only check that spec.md is approved and has ACs")
     group.add_argument("--require-approved", action="store_true", help="Also fail unless plan.md carries the approval line")
