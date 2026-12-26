@@ -74,6 +74,26 @@
       "expected_output": "The gap table includes a row proposing a Docs pointer to docs/refinement/decisions.md with a Read-when trigger for refining or planning a task."
     },
     {
+      "id": "never-names-alternative",
+      "description": "Rule: every NEVER line says what to do instead",
+      "input": "coloca no AGENTS.md: nunca rodar migration em produção",
+      "expected_output": "Writes the line under NEVER with an alternative, for example 'Run migrations in production. Open a pull request with the migration and let the deploy run it instead.', asks the user to confirm the alternative, and validates with no NEVER warning."
+    },
+    {
+      "id": "procedure-goes-to-skill",
+      "description": "Placement: a step-by-step procedure is not kept in AGENTS.md",
+      "context": "AGENTS.md has a 25-line release procedure",
+      "input": "audita o AGENTS.md",
+      "expected_output": "The gap table flags the section as over 20 lines and as a procedure, proposes turning it into a skill (or a docs/agents file if the user prefers) with one line left behind, and changes nothing before the user picks rows."
+    },
+    {
+      "id": "nested-agents-md-optional",
+      "description": "Edge: a nested AGENTS.md only for a module that truly differs",
+      "context": "Monorepo with a payments module that has its own test command",
+      "input": "o módulo de pagamentos precisa de regras próprias",
+      "expected_output": "Proposes a nested AGENTS.md in the payments folder only for what differs from the root, keeps the shared rules in the root file, and validates it by running the validator with the module folder as root."
+    },
+    {
       "id": "wrong-skill-harness-eval",
       "description": "Negative: a judged harness audit is routed to harness-eval",
       "input": "roda o harness eval com os juízes de redundância e utilidade",

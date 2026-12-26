@@ -5,6 +5,8 @@ What goes in the one file every agent loads on every task, and how to check each
 ## Contents
 
 - [Principles](#principles)
+- [What goes in and what stays out](#what-goes-in-and-what-stays-out)
+- [Where a rule belongs](#where-a-rule-belongs)
 - [The four tests](#the-four-tests)
 - [Structure](#structure)
 - [Commands](#commands)
@@ -20,6 +22,28 @@ What goes in the one file every agent loads on every task, and how to check each
 - **No duplicates.** Do not restate what the linter enforces or what the README says.
 - **No placeholders.** Remove every angle-bracket placeholder, comment, TODO and empty section before finishing.
 - **Written from real mistakes.** Gotchas are added when a trap has cost time (see `gotchas.md`).
+- **Guidance before, correction after.** AGENTS.md guides the agent before it acts; tests, lint and CI catch what slipped after. Point to the test and lint commands as the check instead of restating what they enforce.
+
+## What goes in and what stays out
+
+| Goes in | Stays out |
+| --- | --- |
+| Exact commands, with the flags the project uses | Folder trees and lists of paths |
+| The project's tools (which runner, which test tool) | Text generated from the code |
+| Rules someone can check in a diff or a run | Vague advice ("write clean code") |
+| Short real examples, a line or two, from this repo | Instructions for one task (they go in the ticket or the prompt) |
+| Pointers to `docs/agents/` | Anything the README already says |
+
+## Where a rule belongs
+
+| It is | It goes to |
+| --- | --- |
+| A rule that applies to every task | AGENTS.md |
+| Detail one kind of task needs | `docs/agents/<topic>.md`, with a pointer |
+| A procedure with steps (release, migration, refinement) | a skill |
+| Access to an external system (tracker, database, cloud) | a connector |
+
+A procedure found in AGENTS.md during an audit is a gap row: propose turning it into a skill and leaving one line behind.
 
 ## The four tests
 
@@ -50,7 +74,9 @@ Default limits, kept only when the user agrees:
 
 - **ALWAYS:** run the test and lint commands from Commands before finishing a task, and both must pass; write or update a test for every change in behavior.
 - **ASK FIRST:** changing the database schema or adding a migration; adding a dependency; touching credentials or secrets; changing the architecture or project shape.
-- **NEVER:** push directly to `main`; put secrets or personal data in code, logs or tests.
+- **NEVER:** push directly to `main` (open a pull request instead); put secrets or personal data in code, logs or tests (read secrets from environment variables, use fake data in tests).
+
+Every NEVER line names what to do instead, so the agent is not left without a path.
 
 ## Commands
 
@@ -82,6 +108,8 @@ Use when the validator cannot run.
 - [ ] No angle-bracket placeholder, HTML comment, TODO or TBD outside code
 - [ ] No heading without content under it
 - [ ] No folder tree
+- [ ] No section over 20 lines; longer ones moved to `docs/agents/`
+- [ ] Every NEVER line names what to do instead
 - [ ] Every command has a Source file that defines it, or says `unverified`
 - [ ] Every path in AGENTS.md exists; every quoted section exists in its file
 - [ ] Every Docs pointer has a "Read when" trigger

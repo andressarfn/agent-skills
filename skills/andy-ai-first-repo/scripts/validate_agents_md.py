@@ -17,6 +17,9 @@ from pathlib import Path
 
 MAX_LINES = 150
 TARGET_LINES = 100
+SECTION_LINES = 20
+TIER_RE = re.compile(r"^\*\*(ALWAYS|ASK FIRST|NEVER)\*\*\s*$", re.IGNORECASE)
+ALTERNATIVE_RE = re.compile(r"\binstead\b|\bem vez\b|\bao inv[eé]s\b|[.;:]\s+\S", re.IGNORECASE)
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -299,6 +302,41 @@ def check_docs_section(rel, lines, report):
             report.error(where, 'Docs pointer has no trigger. End it with "Read when <kind of task>."')
 
 
+def check_never_alternatives(rel, lines, report):
+    start, body = section_lines(lines, "Limits")
+    if start is None:
+        report.warn(rel, 'no "## Limits" section. Add ALWAYS, ASK FIRST and NEVER lists.')
+        return
+    tier = None
+    for offset, line in enumerate(body, start + 1):
+        stripped = line.strip()
+        match = TIER_RE.match(stripped)
+        if match:
+            tier = match.group(1).upper()
+            continue
+        if tier == "NEVER" and stripped.startswith(("-", "*")):
+            if not ALTERNATIVE_RE.search(stripped.rstrip(".").lstrip("-* ")):
+                report.warn(f"{rel}:{offset}", "NEVER line names no alternative. Add what to do instead.")
+
+
+def check_section_length(rel, lines, report):
+    heads = headings(lines)
+    for index, (number, level, text) in enumerate(heads):
+        if level != 2:
+            continue
+        end = len(lines) + 1
+        for next_number, next_level, _ in heads[index + 1:]:
+            if next_level <= level:
+                end = next_number
+                break
+        size = sum(1 for line in lines[number:end - 1] if line.strip())
+        if size > SECTION_LINES:
+            report.warn(
+                f"{rel}:{number}",
+                f'section "{text}" has {size} lines, over {SECTION_LINES}. Move it to docs/agents/ and leave one pointer line.',
+            )
+
+
 def check_readme_duplicates(rel, lines, root, report):
     readme = next((root / n for n in ("README.md", "README.rst", "README") if (root / n).is_file()), None)
     if readme is None:
@@ -334,6 +372,8 @@ def main():
     check_common(rel, lines, report)
     command_lines = check_commands(rel, lines, root, report)
     check_docs_section(rel, lines, report)
+    check_never_alternatives(rel, lines, report)
+    check_section_length(rel, lines, report)
     check_pointers(rel, lines, root, report)
     check_paths(rel, lines, root, report, command_lines)
     check_readme_duplicates(rel, lines, root, report)

@@ -1,6 +1,6 @@
 ---
 name: andy-ai-first-repo
-description: Sets up or audits the AI-first layer of a repository - a short AGENTS.md with verifiable rules and the project's real commands, plus docs/agents/ files the agent opens only when a task needs them (progressive disclosure). Three modes - new repository (interview, then write), existing repository (gap table, then apply what the user picks) and add a gotcha after a real mistake. A script checks length, placeholders, empty sections, folder trees, commands against the project's config and CI, and every doc pointer. Use when the user says "cria o AGENTS.md", "prepara o repo para IA", "repositório IA first", "audita o AGENTS.md", "adiciona esse gotcha", "set up AGENTS.md", "agent instructions" or "docs for agents". Do NOT use to create a Makefile or build tooling, to scaffold application code, to write a CLAUDE.md (agents read AGENTS.md), or for a judged harness audit with redundancy and usefulness scores (use harness-eval).
+description: Sets up or audits the AI-first layer of a repository - a short AGENTS.md with verifiable rules and the project's real commands, plus docs/agents/ files the agent opens only when a task needs them (progressive disclosure). Three modes - new repository (interview, then write), existing repository (gap table, then apply what the user picks) and add a gotcha after a real mistake. A script checks length, sections over 20 lines, placeholders, empty sections, folder trees, NEVER lines with no alternative, commands against the project's config and CI, and every doc pointer. Use when the user says "cria o AGENTS.md", "prepara o repo para IA", "repositório IA first", "audita o AGENTS.md", "adiciona esse gotcha", "set up AGENTS.md", "agent instructions" or "docs for agents". Do NOT use to create a Makefile or build tooling, to scaffold application code, to write a CLAUDE.md (agents read AGENTS.md), or for a judged harness audit with redundancy and usefulness scores (use harness-eval).
 license: CC-BY-4.0
 metadata:
   author: Andressa Ribeiro - github.com/andressarfn
@@ -35,8 +35,10 @@ Level 3  code, config, CI       read by the agent itself, never copied into leve
 2. **Real commands only.** Each command comes from the project's config or CI, with that file in the Source column. A command nobody could confirm is marked `unverified`. Never invent one.
 3. **Facts you look up, decisions you ask.** Read the repo before asking; ask only what the code cannot answer, at most two questions a round, each with options and your recommendation.
 4. **Show before writing.** No file is created or overwritten without showing the content or the diff and getting the user's yes.
-5. **No trees, no generated lists, no duplicates, no placeholders.** They go stale or repeat the README and the linter.
-6. **Gotchas come from real mistakes.** None are written in advance.
+5. **No trees, no generated text, no vague advice, no one-off task instructions, no copies of the README, no placeholders.** They go stale or say nothing checkable.
+6. **Every NEVER names what to do instead,** and no section passes about 20 lines; a longer one moves to `docs/agents/`.
+7. **Rules here, procedures in skills, systems in connectors.** AGENTS.md guides before the work; tests, lint and CI correct after, so it points to their commands as the check.
+8. **Gotchas come from real mistakes.** None are written in advance.
 
 ## Instructions
 
@@ -64,7 +66,7 @@ Resolve `<skill-dir>` as the directory containing this `SKILL.md`. Run the scrip
 | Auditing an existing repo, to seed the gap table | `validate_agents_md.py <repo-root>` |
 | After writing any docs/agents file | `validate_agents_md.py <repo-root>` |
 
-It only reads files. It never runs the project's commands.
+It only reads files. It never runs the project's commands. For a nested `AGENTS.md` in a large module, run it with the module folder as root.
 
 ## Requires
 

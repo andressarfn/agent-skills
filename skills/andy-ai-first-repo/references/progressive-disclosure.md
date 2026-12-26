@@ -18,13 +18,16 @@ AGENTS.md is paid for on every task. A docs/agents file is paid for only when it
 | 2 | `docs/agents/<topic>.md` | when a pointer's trigger matches the task | one topic per file; split when a file serves two triggers |
 | 3 | code, config, CI | read by the agent itself | never copied into levels 1 or 2 |
 
+**Nested AGENTS.md (optional).** A large module with its own commands or rules may have its own `AGENTS.md` in its folder, which agents read when they work there. Use it only when the module truly differs; the default is one root file plus `docs/agents/`. A nested file follows the same rules and is checked by running the validator with the module folder as root.
+
 `docs/agents/` holds only what agents need. Product and user docs stay in `docs/`; a pointer may name one of them when it is the source of truth, without copying it.
 
 ## When a topic moves to docs/agents
 
 Move a topic when any of these holds:
 
-- It needs more than two lines in AGENTS.md (a testing strategy, an architecture with flows, a security checklist).
+- A section passes about 20 lines. It moves whole, and one pointer line stays.
+- A convention needs more than two lines (a testing strategy, an architecture with flows, a security checklist).
 - It matters only for some tasks (migrations, a payment provider, the event bus).
 - AGENTS.md passes 100 lines after the four tests are applied.
 

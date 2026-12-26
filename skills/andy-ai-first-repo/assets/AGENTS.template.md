@@ -13,8 +13,8 @@
 - Changing the architecture or project shape.
 
 **NEVER**
-- Push directly to `main`.
-- Put secrets or personal data in code, logs or tests.
+- Push directly to `main`. Open a pull request instead.
+- Put secrets or personal data in code, logs or tests. Read secrets from environment variables and use fake data in tests.
 
 ## Commands
 | Task | Command | Source |
