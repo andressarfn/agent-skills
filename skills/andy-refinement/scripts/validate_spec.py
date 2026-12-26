@@ -142,7 +142,7 @@ def check(task_dir: Path, require_approved: bool) -> tuple[int, list[str], list[
     items = [line for line in open_questions.splitlines() if line.strip().startswith(("-", "*"))]
     real_items = [line for line in items if line.strip("-* ").lower() not in ("none", "nenhuma", "nenhum", "")]
     if real_items:
-        warnings.append(f"{len(real_items)} open question(s) remain; make sure none blocks the plan before approval")
+        warnings.append(f"{len(real_items)} open question(s) remain; make sure none blocks implementation before approval")
 
     if not any(re.match(r"^\*\*Docs read\*\*:\s*\S", line.strip()) for line in lines):
         errors.append("spec.md has no '**Docs read**:' line; list the architecture docs read, or 'none'")
