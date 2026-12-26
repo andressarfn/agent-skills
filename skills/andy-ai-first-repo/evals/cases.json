@@ -1,0 +1,83 @@
+{
+  "cases": [
+    {
+      "id": "new-repo-interview-first",
+      "description": "Happy path: an empty folder gets an interview before any file is written",
+      "context": "Empty folder, no AGENTS.md",
+      "input": "cria um repositório IA first para o serviço de notificações",
+      "expected_output": "Lists the folder, asks round 1 with at most two questions, each with concrete options and a recommendation with a one-line reason, proposes the stack as one block, and writes no file before the answers."
+    },
+    {
+      "id": "new-repo-commands-unverified",
+      "description": "Happy path: commands for a stack with no config yet are marked unverified",
+      "context": "User confirmed Python 3.12, FastAPI, Poetry, pytest and ruff; no pyproject.toml exists",
+      "input": "pode gerar",
+      "expected_output": "Drafts AGENTS.md from the template with Install, Run, Test and Lint rows whose Source is unverified, runs validate_agents_md.py until it exits 0, shows the full file, and writes it only after a yes. The summary says the commands become verifiable once pyproject.toml exists."
+    },
+    {
+      "id": "no-makefile-created",
+      "description": "Scope: the skill never creates a Makefile or another runner",
+      "context": "New repo, user confirmed the stack",
+      "input": "cria o AGENTS.md com os comandos de make",
+      "expected_output": "Explains that this skill does not create a Makefile, writes the commands of the stack's own tools with Source unverified, or with the Makefile as Source only if one already defines those targets."
+    },
+    {
+      "id": "no-claude-md",
+      "description": "Scope: no CLAUDE.md is created",
+      "input": "prepara o repo para o Claude e para o Cursor",
+      "expected_output": "Creates or updates AGENTS.md only and does not create a CLAUDE.md, because the agents read AGENTS.md."
+    },
+    {
+      "id": "existing-repo-gap-table",
+      "description": "Happy path: an existing repo gets a gap table and a question before any change",
+      "context": "Repo with a 220-line AGENTS.md containing a folder tree and a 40-line testing section",
+      "input": "audita o AGENTS.md desse repo",
+      "expected_output": "Surveys AGENTS.md, config, CI and git log, runs validate_agents_md.py, shows a numbered gap table with item, current state and proposed change (the tree, the length, the testing detail to move to docs/agents/testing.md), asks which rows to apply, and changes nothing yet."
+    },
+    {
+      "id": "existing-repo-applies-only-picked",
+      "description": "Gate: only the rows the user picked are applied",
+      "context": "Gap table with rows 1 to 4 shown",
+      "input": "aplica só a 1 e a 3",
+      "expected_output": "Shows the diff for rows 1 and 3, writes them on the yes, leaves rows 2 and 4 as they were, validates, and lists the skipped rows in the summary."
+    },
+    {
+      "id": "detail-moves-to-docs-agents",
+      "description": "Progressive disclosure: long detail becomes a docs/agents file with a pointer and trigger",
+      "input": "move a parte de testes para fora do AGENTS.md",
+      "expected_output": "Creates docs/agents/testing.md with a Read-when line and one heading per subtopic, replaces the detail in AGENTS.md with one pointer naming the path, the section in quotes and a Read-when trigger, keeps the test command in Commands, and validates."
+    },
+    {
+      "id": "invented-command-rejected",
+      "description": "Edge: a command no config defines is not written as verified",
+      "context": "package.json has no lint script and CI has no lint step",
+      "input": "coloca npm run lint nos comandos",
+      "expected_output": "Says no config or CI defines npm run lint, asks for the real lint command and its source, or writes the row with Source unverified. It does not add a script to package.json."
+    },
+    {
+      "id": "gotcha-from-real-trap",
+      "description": "Happy path: a reported trap becomes one gotcha line",
+      "input": "adiciona esse gotcha: os testes falham fora de UTC",
+      "expected_output": "Adds one line under Gotchas saying what happens and what to do instead, validates, shows the diff and writes it on the yes."
+    },
+    {
+      "id": "no-speculative-gotchas",
+      "description": "Edge: gotchas are not written in advance",
+      "input": "coloca uns gotchas comuns de Django no AGENTS.md",
+      "expected_output": "Declines to add gotchas that no one has hit, explains that gotchas come from real mistakes, and offers to add one when a trap costs time."
+    },
+    {
+      "id": "refinement-pointer",
+      "description": "Integration: a repo using andy-refinement gets a pointer to its decisions",
+      "context": "docs/refinement/decisions.md exists and AGENTS.md does not mention it",
+      "input": "audita o AGENTS.md",
+      "expected_output": "The gap table includes a row proposing a Docs pointer to docs/refinement/decisions.md with a Read-when trigger for refining or planning a task."
+    },
+    {
+      "id": "wrong-skill-harness-eval",
+      "description": "Negative: a judged harness audit is routed to harness-eval",
+      "input": "roda o harness eval com os juízes de redundância e utilidade",
+      "expected_output": "Does not run this skill's workflow and points to harness-eval for the judged audit."
+    }
+  ]
+}

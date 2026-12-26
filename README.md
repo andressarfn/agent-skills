@@ -8,6 +8,7 @@ Todas as skills usam o prefixo `andy-` e têm o nome do que entregam, não da fa
 
 | Skill | O que faz | Para quando |
 | --- | --- | --- |
+| [`andy-ai-first-repo`](skills/andy-ai-first-repo/SKILL.md) | Prepara um repositório para agentes de IA: um `AGENTS.md` curto, com regras verificáveis e os comandos reais do projeto (lidos da configuração e do CI), e arquivos em `docs/agents/` que o agente só abre quando a tarefa precisa (progressive disclosure). Tem três modos: repositório novo (entrevista e depois escreve), repositório existente (tabela de lacunas e você escolhe o que aplicar) e gotcha (uma linha depois de um erro real). Não cria Makefile nem CLAUDE.md. | "cria o AGENTS.md", "prepara o repo para IA", "audita o AGENTS.md", "adiciona esse gotcha" |
 | [`andy-refinement`](skills/andy-refinement/SKILL.md) | Leva uma tarefa de backend do research até a verificação, em três fases com o seu ok entre elas: **spec** (o refinamento, que vai para o Jira), **plano** (fatias verticais, que fica no repositório) e, depois que a skill de implement do trabalho constrói, **verify** com um subagente sem contexto. Sem depender de PRD ou JSDR. | "refina essa tarefa", "gera a spec", "gera o plan", "roda o verify" |
 
 ## Como o fluxo funciona
@@ -49,6 +50,20 @@ Regras principais:
 - **Nada interno neste repositório:** os caminhos do template de story, dos docs de arquitetura e os nomes dos status ficam em `docs/refinement/decisions.md`, no repositório do trabalho. A skill pergunta uma vez e guarda lá.
 - **Verify independente:** quem confere não é quem fez. Um subagente que não viu a implementação recebe a spec, o plano e o diff desde o commit do plano, e dá PASS ou FAIL para cada AC com a evidência (o teste ou a sonda que mostrou o resultado). FAIL é corrigido com teste, com o seu ok, e vai para uma segunda rodada com um subagente novo. São no máximo duas rodadas; o que sobrar fica com você.
 
+## Repositório IA first
+
+A `andy-ai-first-repo` organiza o que o agente lê em três níveis:
+
+```
+Nível 1  AGENTS.md               sempre carregado, até 100 linhas (nunca mais de 150)
+Nível 2  docs/agents/<tema>.md   lido só quando o gatilho do ponteiro bate com a tarefa
+Nível 3  código, config e CI     o agente lê sozinho, nada é copiado para cima
+```
+
+Cada ponteiro no `AGENTS.md` diz o caminho, a seção e quando ler, por exemplo: `docs/agents/testing.md`, section "Real database". Read when adding a test that touches the database. Toda linha passa por quatro testes (alguém segue? o agente descobriria sozinho? dá para verificar? muda toda semana?), e o script `validate_agents_md.py` confere tamanho, placeholders, seções vazias, árvores de pasta, se cada comando existe na configuração ou no CI, e se cada ponteiro leva a um arquivo e uma seção que existem. Se o repositório usa a `andy-refinement`, o `AGENTS.md` aponta para `docs/refinement/decisions.md`.
+
+A Tech Leads Club não tem uma skill de setup de harness; a [harness-eval](https://github.com/tech-leads-club/agent-skills) audita com juízes e serve como uma auditoria mais funda depois.
+
 ## Instalação
 
 Clone o repositório e crie um link simbólico da pasta da skill para onde o seu agente procura skills.
@@ -59,6 +74,7 @@ Clone o repositório e crie um link simbólico da pasta da skill para onde o seu
 git clone https://github.com/andressarfn/agent-skills.git
 mkdir -p ~/.claude/skills
 ln -s "$(pwd)/agent-skills/skills/andy-refinement" ~/.claude/skills/andy-refinement
+ln -s "$(pwd)/agent-skills/skills/andy-ai-first-repo" ~/.claude/skills/andy-ai-first-repo
 ```
 
 **Só num projeto:** use `.claude/skills/` na raiz do projeto no lugar de `~/.claude/skills/`.
@@ -79,14 +95,28 @@ python3 skills/andy-refinement/scripts/validate_verify.py docs/refinement/minha-
 
 Saída `0` passa, `1` tem problema para corrigir, `2` falta o arquivo.
 
+A `andy-ai-first-repo` traz um script, que só lê arquivos e nunca roda os comandos do projeto:
+
+```bash
+python3 skills/andy-ai-first-repo/scripts/validate_agents_md.py caminho/do/repositorio
+```
+
+Saída `0` passa (pode ter avisos), `1` tem erro para corrigir, `2` não há `AGENTS.md` na raiz.
+
 ## Qualidade
 
-A skill foi criada com a `skill-architect` e avaliada com a `skill-validator` do catálogo da [Tech Leads Club](https://github.com/tech-leads-club/agent-skills). Os casos de teste ficam em `skills/andy-refinement/evals/cases.json`.
+As skills foram criadas com a `skill-architect` e avaliadas com a `skill-validator` do catálogo da [Tech Leads Club](https://github.com/tech-leads-club/agent-skills). Os casos de teste ficam em `skills/<skill>/evals/cases.json`.
 
 ## Estrutura
 
 ```
 skills/
+├── andy-ai-first-repo/
+│   ├── SKILL.md       # modos (novo, existente, gotcha), regras e saída
+│   ├── references/    # agents-md.md, progressive-disclosure.md, new-repo.md, existing-repo.md, gotchas.md
+│   ├── assets/        # templates do AGENTS.md e de um arquivo de docs/agents
+│   ├── scripts/       # validate_agents_md.py
+│   └── evals/         # cases.json
 └── andy-refinement/
     ├── SKILL.md       # fases, roteamento pelo state.md e regras
     ├── references/    # spec.md, plan.md, verify.md (uma por fase), memory.md, jira.md, vertical-slices.md

@@ -1,0 +1,88 @@
+# AGENTS.md
+
+What goes in the one file every agent loads on every task, and how to check each line.
+
+## Contents
+
+- [Principles](#principles)
+- [The four tests](#the-four-tests)
+- [Structure](#structure)
+- [Commands](#commands)
+- [Conventions to state when they apply](#conventions-to-state-when-they-apply)
+- [Manual checklist](#manual-checklist)
+
+## Principles
+
+- **Short.** Target under 100 lines, never more than 150. Move detail to `docs/agents/` (see `progressive-disclosure.md`).
+- **Verifiable.** Every rule can be checked by reading a diff or running a command.
+- **Exact commands.** Each one is read from the project's config or CI. Never invent one.
+- **No trees, no generated lists.** Folder structures and lists copied from code go stale.
+- **No duplicates.** Do not restate what the linter enforces or what the README says.
+- **No placeholders.** Remove every angle-bracket placeholder, comment, TODO and empty section before finishing.
+- **Written from real mistakes.** Gotchas are added when a trap has cost time (see `gotchas.md`).
+
+## The four tests
+
+Every line must pass all four.
+
+1. **Followed?** Does anyone follow it today? If not, delete it.
+2. **Discoverable?** Would the agent find it by reading the code or running the linter? If so, do not write it.
+3. **Verifiable?** Can someone check it was followed? If not, rewrite it until they can.
+4. **Stable?** Does it change every week? If so, it does not belong here; sprint goals and current tasks go to the tracker.
+
+## Structure
+
+Start from `assets/AGENTS.template.md`. Sections, in this order:
+
+| Section | Holds | Omit when |
+| --- | --- | --- |
+| Title + one line | what it is, who uses it, the problem it solves | never |
+| Limits | ALWAYS, ASK FIRST, NEVER lists | never |
+| Commands | task, exact command, source file | never; at least test and lint |
+| Architecture | 3 to 5 lines on the shape the user confirmed | the shape is unknown |
+| Conventions | only the rules below that apply | none apply |
+| Docs | one pointer per docs/agents topic | no docs/agents files yet |
+| Gotchas | one line per real trap | no trap has happened yet |
+
+Delete any section that does not apply. Never leave an empty heading.
+
+Default limits, kept only when the user agrees:
+
+- **ALWAYS:** run the test and lint commands from Commands before finishing a task, and both must pass; write or update a test for every change in behavior.
+- **ASK FIRST:** changing the database schema or adding a migration; adding a dependency; touching credentials or secrets; changing the architecture or project shape.
+- **NEVER:** push directly to `main`; put secrets or personal data in code, logs or tests.
+
+## Commands
+
+The table has three columns: `Task`, `Command`, `Source`.
+
+- **Source** is the file the command was read from: `package.json`, `pyproject.toml`, `Makefile`, `Taskfile.yml`, `justfile`, `tox.ini`, `noxfile.py` or a CI file such as `.github/workflows/ci.yml` or `.gitlab-ci.yml`. The README is not a source.
+- A command the user confirmed but no file holds yet gets `unverified` in Source. The summary says what would confirm it (usually: the config file is created).
+- Use the stack's own runner exactly as the config defines it: `npm run test` only when `package.json` has a `test` script; `make lint` only when the Makefile has a `lint` target.
+- Keep one command per task. When the config offers several ways to run, keep the one CI uses.
+- This skill never creates a Makefile or another runner to make a command exist.
+
+## Conventions to state when they apply
+
+Write only the ones the project follows, each in a short line.
+
+- **Tests:** every behavior change has a test. Pure logic gets a unit test. Anything crossing a boundary (database, HTTP, queue) gets an integration test with a real dependency. Mock only third-party services and the clock. Never mock the unit under test. A bug fix starts with a test that fails on the bug. Name the layer each kind of test lives in, because spec and plan skills (andy-refinement, tlc-spec-lean, tlc-implement) read AGENTS.md to decide where a rule is proven.
+- **Commits:** Conventional Commits in English, title up to 72 characters, one commit per logical change.
+- **Pull requests:** title `type/short-task`, for example `feat/cancel-order`.
+- **Security:** secrets come from environment variables or the project's secret store. `.env` is git-ignored; `.env.example` is committed with names only. Validate input at the boundary. Use parameterized queries. Never disable TLS checks, not even in tests. Changes to auth or encryption: ask first.
+- **Style:** follow the language's standard style guide and the linter. Do not reformat files you did not change.
+
+When a convention needs more than two lines, it moves to `docs/agents/<topic>.md` with a pointer.
+
+## Manual checklist
+
+Use when the validator cannot run.
+
+- [ ] Under 100 lines (never over 150)
+- [ ] No angle-bracket placeholder, HTML comment, TODO or TBD outside code
+- [ ] No heading without content under it
+- [ ] No folder tree
+- [ ] Every command has a Source file that defines it, or says `unverified`
+- [ ] Every path in AGENTS.md exists; every quoted section exists in its file
+- [ ] Every Docs pointer has a "Read when" trigger
+- [ ] Every docs/agents file has a pointer from AGENTS.md
