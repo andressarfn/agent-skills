@@ -1,17 +1,17 @@
 # Phase 1: research and spec
 
-Read this when `progress.md` is missing, says `research` or `spec-awaiting-approval`, or the user starts a new task. Paths to `assets/`, `scripts/` and `references/` are relative to the skill folder; task files live in `docs/refinement/<task>/` in the work repository.
+Read this when `STATE.md` is missing, says `research` or `spec-awaiting-approval`, or the user starts a new task. Paths to `assets/`, `scripts/` and `references/` are relative to the skill folder; task files live in `docs/refinement/<task>/` in the work repository.
 
 ### Step 0: Resume if the task already exists
 
-If `docs/refinement/<task>/` exists, read `progress.md`, `spec.md` and `docs/refinement/STATE.md` before anything else, and continue from the phase `progress.md` names. Never start a second spec for the same task. If `progress.md` says `spec-approved` or later, the research is done: route by the table in `SKILL.md`.
+If `docs/refinement/<task>/` exists, read `STATE.md`, `spec.md` and `docs/refinement/DECISIONS.md` before anything else, and continue from the phase `STATE.md` names. Never start a second spec for the same task. If `STATE.md` says `spec-approved` or later, the research is done: route by the table in `SKILL.md`.
 
 ### Step 1: Set up the task folder
 
 1. Pick a task slug in kebab-case from the ticket id or title (`pay-1234-refund-retry`, `export-orders-csv`). Ask only if two slugs are equally plausible.
 2. Create `docs/refinement/<task>/` at the repository root (or the current folder when there is no repository).
-3. Create `progress.md` from `assets/progress-template.md` and set the phase to `research`. Read `docs/refinement/STATE.md` if it exists: every `active` `AD-NNN` constrains this task. If it does not exist, create it from `assets/state-template.md` when the first decision or Jira convention needs a home.
-4. Ask whether the task already has a Jira story, and its key (`PAY-1234`). Usually the story exists and its subtasks do not. Record the answer on the `Jira story` line of `progress.md` (`PAY-1234` or `none`). Do not write to Jira yet: the refinement goes to Jira in Step 9, after the spec is approved.
+3. Create the task's `STATE.md` from `assets/state-template.md` and set the phase to `research`. It is the first file read to orient yourself in this task. Read `docs/refinement/DECISIONS.md` if it exists: every `active` `AD-NNN` constrains this task. If it does not exist, create it from `assets/decisions-template.md` when the first decision or Jira convention needs a home.
+4. Ask whether the task already has a Jira story, and its key (`PAY-1234`). Usually the story exists and its subtasks do not. Record the answer on the `Jira story` line of `STATE.md` (`PAY-1234` or `none`). Do not write to Jira yet: the refinement goes to Jira in Step 9, after the spec is approved.
 5. `docs/refinement/` is committed to the repository, so every worktree and every later session can read it. Commits happen at the approval steps below, never during research.
 
 ### Step 2: Research
@@ -30,13 +30,13 @@ Expected output: a short list of findings, a list of gray areas, and the sources
 A gray area is a decision that belongs to the user, has more than one defensible answer, and is not settled by the code or the sources. Never fill one with an assumption to save a question.
 
 1. Ask all blocking gray areas in one message, numbered, each with your recommended answer and its tradeoff in one line.
-2. Copy `assets/spec-template.md` to `docs/refinement/<task>/spec.md` if it does not exist yet, and quote each answer verbatim under `## Answers` in the turn it arrives, with the criteria that carry it (format in `references/memory.md`). A compaction keeps the file, not the chat.
+2. Write each answer as a `D-N` entry under `## Decisions` in the task's `STATE.md` in the turn it arrives, quoting the user's words and naming the criteria it affects (format in `references/memory.md`). A compaction keeps the file, not the chat.
 3. Gray areas that do not block the spec go to `## Open questions` with a recommended default.
-4. When an answer is a decision later tasks must follow (a convention, a pattern, a constraint), also append it to `docs/refinement/STATE.md` as an `AD-NNN` row.
+4. When an answer is a decision later tasks must follow (a convention, a pattern, a constraint), also append it to `docs/refinement/DECISIONS.md` as an `AD-NNN` row.
 
 ### Step 4: Write spec.md
 
-Fill `docs/refinement/<task>/spec.md` (copy `assets/spec-template.md` first if Step 3 did not). Section headings stay in English; prose follows the user's language. Rules for the content:
+Copy `assets/spec-template.md` to `docs/refinement/<task>/spec.md` and fill it. Section headings stay in English; prose follows the user's language. Rules for the content:
 
 - **Problem and Why**: the pain today and the reason it matters now, in plain words. Quote the source when the reason came from someone.
 - **Business rules**: one rule per line, `BR-1`, `BR-2`. A rule says what must hold, not where the code goes.
@@ -52,7 +52,7 @@ Run `scripts/validate_spec.py` against the task folder. Fix every error it repor
 
 ### Step 6: Human gate
 
-Set `progress.md` to `spec-awaiting-approval` and stop. Present, in this order:
+Set `STATE.md` to `spec-awaiting-approval` and stop. Present, in this order:
 
 1. The ACs, one line each
 2. Questions that still block, with your recommendation
@@ -66,19 +66,19 @@ Do not write `plan.md`, do not start implementation, and do not treat silence or
 Only when the user approves in their own words:
 
 1. Replace the `**Status**: draft` line in `spec.md` with `**Approved**: YYYY-MM-DD - user: "their exact words"`. Never write an approval the user did not give.
-2. Set `progress.md` to `spec-approved`.
+2. Set `STATE.md` to `spec-approved`.
 3. Run `scripts/validate_spec.py --require-approved` and confirm it exits `0`.
 
-If the user asks for changes instead, apply them, quote what they said under `## Answers`, and return to Step 5.
+If the user asks for changes instead, apply them, add each one as a `D-N` entry in `STATE.md` quoting what they said, and return to Step 5.
 
 ### Step 8: Commit the refinement
 
-Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/STATE.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> spec approved`. Commit on the current branch, locally. Never push: pushing needs the user's go-ahead for that action. Tell the user the commit hash and branch, because other worktrees see the files once they are on that branch or it is merged.
+Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/DECISIONS.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> spec approved`. Commit on the current branch, locally. Never push: pushing needs the user's go-ahead for that action. Tell the user the commit hash and branch, because other worktrees see the files once they are on that branch or it is merged.
 
 ### Step 9: Publish the spec to Jira
 
-Read `references/jira.md`, section "Stage 1: after the spec", and follow it. In short: read the story from the `Jira story` line, find or propose the backend subtask with the refinement text, and propose moving the story from the technical refinement status to ready for development. Show every change at once and make them only on the user's yes in this session. Without a Jira connector, hand over the text ready to paste and the steps. Set `progress.md` to `ready-for-development` once the story moved, and commit the updated `progress.md` the same way as Step 8.
+Read `references/jira.md`, section "Stage 1: after the spec", and follow it. In short: read the story from the `Jira story` line, find or propose the backend subtask with the refinement text, and propose moving the story from the technical refinement status to ready for development. Show every change at once and make them only on the user's yes in this session. Without a Jira connector, hand over the text ready to paste and the steps. Set `STATE.md` to `ready-for-development` once the story moved, and commit the updated `STATE.md` the same way as Step 8.
 
 ### Step 10: Ask whether to plan
 
-Ask the user whether to make the plan now. On yes, continue with `references/plan.md`. On no, set the next step in `progress.md` to `plan` and stop.
+Ask the user whether to make the plan now. On yes, continue with `references/plan.md`. On no, set the next step in `STATE.md` to `plan` and stop.

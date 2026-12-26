@@ -25,7 +25,6 @@ REQUIRED_SECTIONS = [
     "Business rules",
     "Allowed and not allowed",
     "Acceptance criteria",
-    "Answers",
     "Open questions",
     "Sources",
 ]

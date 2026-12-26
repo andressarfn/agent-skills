@@ -5,7 +5,7 @@ Stage 1 runs at the end of the research and spec phase, Stage 2 at the end of th
 ## Contents
 
 1. The flow on the board
-2. Team conventions in STATE.md
+2. Team conventions in DECISIONS.md
 3. Read before proposing
 4. Stage 1: after the spec
 5. Stage 2: after the plan
@@ -19,11 +19,11 @@ Stage 1 runs at the end of the research and spec phase, Stage 2 at the end of th
 Refinamento técnico ──(spec approved, user's yes)──► Pronto para desenvolvimento ──(plan approved, user's yes)──► Backlog da sprint
 ```
 
-The status names above are the team's defaults. The exact names and transitions live in `docs/refinement/STATE.md`, section `## Jira conventions`.
+The status names above are the team's defaults. The exact names and transitions live in `docs/refinement/DECISIONS.md`, section `## Jira conventions`.
 
-## 2. Team conventions in STATE.md
+## 2. Team conventions in DECISIONS.md
 
-The `## Jira conventions` section of `docs/refinement/STATE.md` keeps what is the same for every task, so the user answers it once. It is committed with the rest of `docs/refinement/`. Read it first. If a line is empty, ask its question when it first comes up, then fill it. Example with made-up values:
+The `## Jira conventions` section of `docs/refinement/DECISIONS.md` keeps what is the same for every task, so the user answers it once. It is committed with the rest of `docs/refinement/`. Read it first. If a line is empty, ask its question when it first comes up, then fill it. Example with made-up values:
 
 ```markdown
 ## Jira conventions
@@ -38,14 +38,14 @@ The `## Jira conventions` section of `docs/refinement/STATE.md` keeps what is th
 - **Description format**: markdown
 ```
 
-Every line is a convention the user confirmed in their own words. Never fill a line from a guess; ask. When the user changes one, update the line and quote their words under `## Answers` in the task's `spec.md`.
+Every line is a convention the user confirmed in their own words. Never fill a line from a guess; ask. When the user changes one, update the line and add a `D-N` entry with their words in the task's `STATE.md`.
 
 ## 3. Read before proposing
 
-With the story key from `progress.md`:
+With the story key from `STATE.md`:
 
 1. Read the story: summary, status, assignee, sprint, and its subtasks with their type, title, status and assignee.
-2. Find the backend subtask: the key on the `Jira subtask` line of `progress.md`, a title that starts with the backend prefix, or one the user points to. When unsure whether a subtask is the backend one, ask.
+2. Find the backend subtask: the key on the `Jira subtask` line of `STATE.md`, a title that starts with the backend prefix, or one the user points to. When unsure whether a subtask is the backend one, ask.
 3. Note which of the story and its subtasks have no assignee.
 
 If the story key does not exist or cannot be read, say so and ask for the right key. Do not search the whole project for a similar story. If there is no story at all, give the refinement as text ready to paste and stop.
@@ -61,7 +61,7 @@ Runs once the spec carries its approval line and is committed.
 | Story status is the technical refinement status | Move the story with the ready for development transition |
 | Story status is anything else | Do not move it; mention its status in the report |
 
-Record the subtask key on the `Jira subtask` line of `progress.md`. Then ask the user whether to make the plan now.
+Record the subtask key on the `Jira subtask` line of `STATE.md`. Then ask the user whether to make the plan now.
 
 Never change a subtask that is not the backend one, and never remove an existing assignee.
 
@@ -125,4 +125,4 @@ When no Jira or Atlassian tool is available in the session, do not try another r
 1. In Stage 1, the refinement text in a code block, ready to paste into the subtask.
 2. The list of changes as manual steps, in the order of section 7.
 
-Leave the phase in `progress.md` as it was and set the next step to "user updates Jira".
+Leave the phase in `STATE.md` as it was and set the next step to "user updates Jira".

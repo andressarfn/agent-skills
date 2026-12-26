@@ -1,17 +1,13 @@
-# Project state
+# State: TASK SLUG
+
+- **Phase**: research
+- **Last updated**: YYYY-MM-DD
+- **Next step**: Read the sources and list the gray areas.
+- **Blocked on**: nothing
+- **Jira story**: none
+- **Jira subtask**: none
+- **Plan commit**: none
 
 ## Decisions
 
-| ID | Decision | Rationale | Status | Date |
-| --- | --- | --- | --- | --- |
-
-## Jira conventions
-
-- **Project**:
-- **Subtask type**:
-- **Backend subtask title**:
-- **Technical refinement status**:
-- **Ready for development transition**:
-- **Sprint backlog transition**:
-- **Default assignee**:
-- **Description format**:
+- None

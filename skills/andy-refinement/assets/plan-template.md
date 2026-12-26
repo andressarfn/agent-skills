@@ -36,6 +36,6 @@ Two or three sentences on how the slices build on each other.
 ## Implementation handoff
 
 - Build one slice at a time, in order, in a single window.
-- After each slice: run the tests, make one atomic commit, and update progress.md with the commit hash and the next slice.
-- To resume after a compaction or in a new session: reread progress.md, spec.md, plan.md, docs/refinement/STATE.md and `git log --oneline -10`, continue from the first slice without a commit, and never redo a committed slice.
+- After each slice: run the tests, make one atomic commit, and update STATE.md with the commit hash and the next slice.
+- To resume after a compaction or in a new session: reread STATE.md, spec.md, plan.md, docs/refinement/DECISIONS.md and `git log --oneline -10`, continue from the first slice without a commit, and never redo a committed slice.
 - A product question that comes up during the build goes back to the spec, not into the code.

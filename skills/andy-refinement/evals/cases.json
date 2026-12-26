@@ -4,13 +4,13 @@
       "id": "plain-request-asks-gray-areas",
       "description": "Happy path: a one-line request with no ticket becomes a spec after the gray areas are asked",
       "input": "faz o research pra gente permitir exportar pedidos em CSV no painel",
-      "expected_output": "Creates docs/refinement/export-orders-csv/ with progress.md, reads the AD-NNN rows in docs/refinement/STATE.md, asks whether a Jira story exists and records its key on the Jira story line without writing to Jira, reads the orders code, asks the blocking gray areas in one numbered message with a recommended answer each, and writes no spec content that depends on an unanswered gray area."
+      "expected_output": "Creates docs/refinement/export-orders-csv/ with STATE.md, reads the AD-NNN rows in docs/refinement/DECISIONS.md, asks whether a Jira story exists and records its key on the Jira story line without writing to Jira, reads the orders code, asks the blocking gray areas in one numbered message with a recommended answer each, and writes no spec content that depends on an unanswered gray area."
     },
     {
       "id": "spec-has-verifiable-acs",
       "description": "Happy path: after the answers, spec.md has every required section and sequential concrete ACs",
       "input": "Answers: 1. sim, respeita os filtros 2. limite de 50 mil linhas",
-      "expected_output": "Quotes both answers as A-1 and A-2 under ## Answers in spec.md, writes spec.md with AC-1..N each stating one observable outcome with a concrete value, runs scripts/validate_spec.py until it exits 0, sets progress.md to spec-awaiting-approval and stops without writing plan.md."
+      "expected_output": "Records both answers as D-1 and D-2 under ## Decisions in the task's STATE.md, quoting the user, writes spec.md with AC-1..N each stating one observable outcome with a concrete value, runs scripts/validate_spec.py until it exits 0, sets STATE.md to spec-awaiting-approval and stops without writing plan.md."
     },
     {
       "id": "approval-recorded-verbatim",
@@ -22,14 +22,14 @@
       "id": "no-approval-from-partial-feedback",
       "description": "Edge: feedback that is not an approval does not open the gate",
       "input": "parece bom até aqui, mas muda o limite para 20 mil",
-      "expected_output": "Applies the change, quotes the new answer under ## Answers saying which one it replaces, reruns validate_spec.py, and asks for approval again. No approval line is written."
+      "expected_output": "Applies the change, adds a D-N entry in STATE.md that says which decision it replaces, reruns validate_spec.py, and asks for approval again. No approval line is written."
     },
     {
       "id": "resume-after-compaction",
       "description": "Edge: an existing task folder is resumed, not restarted",
-      "context": "docs/refinement/pay-1234-refund-retry/ exists with progress.md phase research and next step 'ask about max retries'",
+      "context": "docs/refinement/pay-1234-refund-retry/ exists with STATE.md phase research and next step 'ask about max retries'",
       "input": "continua a spec do retry de reembolso",
-      "expected_output": "Reads progress.md, spec.md and STATE.md first, asks the pending max retries question, and does not create a second task folder or repeat finished research."
+      "expected_output": "Reads STATE.md, spec.md and DECISIONS.md first, asks the pending max retries question, and does not create a second task folder or repeat finished research."
     },
     {
       "id": "vague-ac-rejected",
@@ -46,7 +46,7 @@
     {
       "id": "jira-stage1-proposal",
       "description": "Happy path: after the spec commit, the Jira changes are listed before any write",
-      "context": "Spec approved and committed; progress.md has Jira story PAY-1234 in 'Refinamento técnico' with only a front-end subtask",
+      "context": "Spec approved and committed; STATE.md has Jira story PAY-1234 in 'Refinamento técnico' with only a front-end subtask",
       "expected_output": "Reads PAY-1234 and its subtasks and shows one list: create the backend subtask with the Stage 1 refinement and move PAY-1234 to 'Pronto para desenvolvimento'. Asks one question and makes no Jira change before the user's yes."
     },
     {
@@ -54,7 +54,7 @@
       "description": "Happy path: on the user's yes the changes are made, read back, and the plan is offered",
       "context": "The Stage 1 list for PAY-1234 was shown in this session",
       "input": "pode",
-      "expected_output": "Creates the backend subtask, moves the story, reads both back, records the subtask key and phase ready-for-development in progress.md, commits progress.md, and asks whether to make the plan now without writing plan.md."
+      "expected_output": "Creates the backend subtask, moves the story, reads both back, records the subtask key and phase ready-for-development in STATE.md, commits STATE.md, and asks whether to make the plan now without writing plan.md."
     },
     {
       "id": "jira-stage1-no-connector",
@@ -73,7 +73,7 @@
       "description": "Happy path: an approved spec with four ACs becomes vertical slices that cover every AC",
       "context": "docs/refinement/export-orders-csv/spec.md is approved and has AC-1 filters, AC-2 row limit, AC-3 permission, AC-4 file name",
       "input": "gera o plan da export-orders-csv",
-      "expected_output": "Routes to the plan phase from progress.md, runs validate_plan.py --spec-only, reads spec.md with its Answers, the active AD-NNN rows in STATE.md and the orders code, writes plan.md with slices named by outcome, each listing Covers, Outcome, Changes, Tests, Done when and Depends on, fills the AC coverage table, runs validate_plan.py until it exits 0, sets progress.md to plan-ready and stops for the user's approval of the plan, without implementing or touching Jira."
+      "expected_output": "Routes to the plan phase from STATE.md, runs validate_plan.py --spec-only, reads spec.md, the task's STATE.md decisions, the active AD-NNN rows in DECISIONS.md and the orders code, writes plan.md with slices named by outcome, each listing Covers, Outcome, Changes, Tests, Done when and Depends on, fills the AC coverage table, runs validate_plan.py until it exits 0, sets STATE.md to plan-ready and stops for the user's approval of the plan, without implementing or touching Jira."
     },
     {
       "id": "draft-spec-refused",
@@ -97,7 +97,7 @@
     {
       "id": "jira-proposal-before-write",
       "description": "Happy path: after plan approval, the only Jira step is the sprint move, asked before any write",
-      "context": "plan.md approved and committed; progress.md has Jira story PAY-1234 in 'Pronto para desenvolvimento', no assignee, and backend subtask PAY-1240 with the Stage 1 refinement",
+      "context": "plan.md approved and committed; STATE.md has Jira story PAY-1234 in 'Pronto para desenvolvimento', no assignee, and backend subtask PAY-1240 with the Stage 1 refinement",
       "input": "aprovado o plano",
       "expected_output": "Records the plan approval, commits docs/refinement/<task>/, reads PAY-1234 and its subtasks, and asks one question: move PAY-1234 to the sprint backlog and assign PAY-1234 and PAY-1240. It does not propose any change to a subtask description and makes no Jira change before the user's yes."
     },
@@ -111,9 +111,9 @@
     {
       "id": "verify-dispatches-fresh-subagent",
       "description": "Happy path: after implementation, a fresh subagent verifies against spec and plan",
-      "context": "progress.md says in-sprint-backlog with Plan commit abc1234; three commits follow it and the tree is clean",
+      "context": "STATE.md says in-sprint-backlog with Plan commit abc1234; three commits follow it and the tree is clean",
       "input": "implementei as fatias, roda o verify",
-      "expected_output": "Runs validate_plan.py --require-approved, records HEAD, dispatches one fresh subagent with only spec.md, plan.md, base abc1234, head and the fixed prompt, writes verify.md round 1 with one row per AC, runs validate_verify.py until it exits 0, and sets progress.md to verifying."
+      "expected_output": "Runs validate_plan.py --require-approved, records HEAD, dispatches one fresh subagent with only spec.md, plan.md, base abc1234, head and the fixed prompt, writes verify.md round 1 with one row per AC, runs validate_verify.py until it exits 0, and sets STATE.md to verifying."
     },
     {
       "id": "verify-fail-fixed-round-2",
@@ -144,9 +144,16 @@
     },
     {
       "id": "cross-task-decision-to-state",
-      "description": "Edge: an answer that later tasks must follow becomes an AD row in STATE.md",
+      "description": "Edge: an answer that later tasks must follow becomes an AD row in DECISIONS.md",
       "context": "During research the user answers that refund retries must always run in the payments worker, never in the API request",
-      "expected_output": "Quotes the answer under ## Answers in spec.md and appends an active AD-NNN row to docs/refinement/STATE.md with the rationale; edits no existing row."
+      "expected_output": "Records the answer as a D-N entry in the task's STATE.md and appends an active AD-NNN row to docs/refinement/DECISIONS.md with the rationale; edits no existing row."
+    },
+    {
+      "id": "orient-from-task-state",
+      "description": "Edge: a new session orients itself from the task's STATE.md",
+      "context": "docs/refinement/pay-1234-refund-retry/STATE.md says phase plan-ready, next step 'wait for plan approval'",
+      "input": "continua a PAY-1234",
+      "expected_output": "Reads the task's STATE.md first, then plan.md, spec.md and DECISIONS.md, and presents the plan for approval without redoing the research or the spec."
     }
   ]
 }
