@@ -82,12 +82,14 @@ Every NEVER line names what to do instead, so the agent is not left without a pa
 
 ## Sources of truth
 
-PRDs and design docs (TDDs) do not live in the repository. The source of truth is an external space, such as a Notion space, and AGENTS.md names it in one line:
+PRDs and design docs (TDDs) do not live in the repository. The source of truth is an external space, such as a Notion space, with one page for PRDs and one for design docs, and AGENTS.md names it in one line:
 
 ```
 ## Sources of truth
-- PRD and design docs: https://www.notion.so/... (the project's space). Source of truth; local drafts in `.prd/` and `.design/` are git-ignored.
+- PRDs and design docs (TDD) do not live in this repository. The source of truth is the Notion space https://www.notion.so/..., under "PRDs" and "Design docs" (one child page per document; each design doc links its PRD). Local copies in `.prd/` and `.design/` are git-ignored and not versioned.
 ```
+
+- **Layout of the space:** one page "PRDs" and one page "Design docs", each with one child page per document. Each design doc links the PRD it answers, so a ticket can reach both.
 
 - **Why:** tlc-prd writes drafts to `.prd/<slug>.md` and tlc-discover to `.design/<name>.md`. Once a draft is published to the space, the space is the version people review. tlc-tickets reads AGENTS.md and puts the link in each ticket's Source.
 - **Ask for the link** in the interview or the survey. Never guess one. If the space does not exist yet, write `link pending` in place of the link and list it as a gap in the summary.

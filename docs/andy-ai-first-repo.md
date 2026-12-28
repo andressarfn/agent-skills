@@ -53,7 +53,7 @@ Regras principais:
 - **Quatro testes por linha:** alguém segue? o agente descobriria sozinho? dá para verificar? muda toda semana?
 - **Comandos reais:** cada comando diz de qual arquivo foi lido (config ou CI). Sem confirmação, fica marcado `unverified`. A skill nunca inventa um.
 - **Seções curtas:** uma seção com mais de 20 linhas sai do `AGENTS.md`, e fica só o ponteiro.
-- **PRD e design doc fora do repositório:** o `AGENTS.md` tem uma linha "Sources of truth" com o link do espaço do projeto (no Notion, por exemplo), que é a fonte da verdade. A skill pergunta o link e nunca inventa; sem espaço ainda, escreve `link pending`. Os rascunhos locais da tlc-prd (`.prd/`) e da tlc-discover (`.design/`) vão para o `.gitignore`, e a tlc-tickets lê o link no `AGENTS.md` para pôr no Source de cada ticket.
+- **PRD e design doc fora do repositório:** o `AGENTS.md` tem uma linha "Sources of truth" com o link do espaço do projeto (no Notion, por exemplo), que é a fonte da verdade, com uma página "PRDs" e uma "Design docs", uma página filha por documento, e cada design doc citando o PRD dele. A skill pergunta o link e nunca inventa; sem espaço ainda, escreve `link pending`. Os rascunhos locais da tlc-prd (`.prd/`) e da tlc-discover (`.design/`) vão para o `.gitignore`, e a tlc-tickets lê o link no `AGENTS.md` para pôr no Source de cada ticket.
 - **Todo "NEVER" diz o que fazer no lugar.**
 - **Antes e depois:** o `AGENTS.md` orienta antes; testes, lint e CI corrigem depois, então ele aponta para esses comandos como a checagem.
 - **Gotchas só de erros reais**, uma linha cada.

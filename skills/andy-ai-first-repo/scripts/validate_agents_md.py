@@ -151,7 +151,7 @@ def check_paths(rel, lines, root, report, skip_lines, base=None):
             continue
         pointed = {m.group(1) for m in POINTER_RE.finditer(line)}
         for span in CODE_SPAN_RE.findall(line):
-            if span in pointed:
+            if span in pointed or span.rstrip("/") in (".prd", ".design", ".env", ".env.example"):
                 continue
             if " " in span or "<" in span or "*" in span or "://" in span:
                 continue
@@ -395,6 +395,10 @@ def check_sources_of_truth(rel, lines, root, report):
             if not stripped.startswith(("-", "*")):
                 continue
             where = f"{rel}:{offset}"
+            if LINK_RE.search(stripped) or "link pending" in stripped.lower():
+                for name in DRAFT_DIRS:
+                    if name not in stripped:
+                        report.warn(where, f"source of truth does not say that local copies in {name}/ are git-ignored.")
             if LINK_RE.search(stripped):
                 continue
             if "link pending" in stripped.lower():

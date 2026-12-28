@@ -31,7 +31,7 @@
 <Only the conventions that apply, one short line each.>
 
 ## Sources of truth
-- PRD and design docs: <link to the project's space>. Source of truth; local drafts in `.prd/` and `.design/` are git-ignored.
+- PRDs and design docs (TDD) do not live in this repository. The source of truth is the Notion space <link or link pending>, under "PRDs" and "Design docs" (one child page per document; each design doc links its PRD). Local copies in `.prd/` and `.design/` are git-ignored and not versioned.
 
 ## Docs
 - <Topic>: `docs/agents/<file>.md`, section "<Heading>". Read when <kind of task>.
