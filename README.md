@@ -25,8 +25,8 @@ O link de cada skill leva ao detalhe: como chamar, o que entra e sai, onde grava
 andy-ai-first-repo        uma vez, ao criar o repositório
   ─► tlc-prd              se o produto ainda está decidindo o quê
   ─► tlc-discover         se o projeto é novo ou grande
-  ─► tlc-spec-lean ou tlc-spec-driven                  especificam e constroem
-     ou tlc-plan ─► tlc-tickets (se tem board) ─► tlc-implement
+  ─► tlc-spec-lean        especifica, planeja e constrói
+  ─► tlc-tickets          se tem board
   ─► harness-eval         de tempos em tempos, para auditar o AGENTS.md e as skills
 ```
 
@@ -34,11 +34,8 @@ andy-ai-first-repo        uma vez, ao criar o repositório
 | --- | --- |
 | `tlc-prd` | Transformar uma ideia num PRD, sem desenho técnico |
 | `tlc-discover` | Projeto novo ou grande: design doc com o problema e a solução |
-| `tlc-spec-lean` | Feature clara: plano curto, construção por fatia e revisão |
-| `tlc-spec-driven` | Feature maior: especifica, desenha, quebra em tasks e executa |
-| `tlc-plan` | Só o plano aprovado, para outro construir |
+| `tlc-spec-lean` | Cada feature: plano curto aprovado, construção por fatia e revisão |
 | `tlc-tickets` | Quebrar um doc ou plano em tickets do board |
-| `tlc-implement` | Construir um plano ou ticket pequeno e provar cada critério |
 | `tlc-trace` | Manter ticket, doc e PR alinhados enquanto a tarefa anda |
 | `harness-eval` | Auditar o AGENTS.md e as skills com juízes |
 

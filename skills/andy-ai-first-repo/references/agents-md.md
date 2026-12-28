@@ -93,7 +93,7 @@ The table has three columns: `Task`, `Command`, `Source`.
 
 Write only the ones the project follows, each in a short line.
 
-- **Tests:** every behavior change has a test. Pure logic gets a unit test. Anything crossing a boundary (database, HTTP, queue) gets an integration test with a real dependency. Mock only third-party services and the clock. Never mock the unit under test. A bug fix starts with a test that fails on the bug. Name the layer each kind of test lives in, because spec and plan skills (andy-spec, tlc-spec-lean, tlc-implement) read AGENTS.md to decide where a rule is proven.
+- **Tests:** every behavior change has a test. Pure logic gets a unit test. Anything crossing a boundary (database, HTTP, queue) gets an integration test with a real dependency. Mock only third-party services and the clock. Never mock the unit under test. A bug fix starts with a test that fails on the bug. Name the layer each kind of test lives in, because spec and plan skills (andy-spec, tlc-spec-lean) read AGENTS.md to decide where a rule is proven.
 - **Commits:** Conventional Commits in English, title up to 72 characters, one commit per logical change.
 - **Pull requests:** title `type/short-task`, for example `feat/cancel-order`.
 - **Security:** secrets come from environment variables or the project's secret store. `.env` is git-ignored; `.env.example` is committed with names only. Validate input at the boundary. Use parameterized queries. Never disable TLS checks, not even in tests. Changes to auth or encryption: ask first.
