@@ -49,13 +49,13 @@ Copy `assets/spec-template.md` to `docs/refinement/<task>/spec.md` and fill it. 
 - **Problem and Why**: the pain today and the reason it matters now, in plain words. Quote the source when the reason came from someone.
 - **Business rules**: one rule per line, `BR-1`, `BR-2`. A rule says what must hold, not where the code goes.
 - **Scope and Allowed and not allowed**: explicit boundaries. Everything the task does not deliver goes under `### Out`, because it becomes the out of scope block in Jira.
-- **Acceptance criteria**: one observable outcome each, numbered `AC-1`, `AC-2` in order, each with a concrete value that one run settles (a status code, a field, a count, a message, a limit). "Works properly", "handles errors gracefully" or "is fast" is not a criterion. Write them in a When/Then shape when it helps. An AC says what someone can observe, never how: no file names, layers or classes. The check refuses them, because the how belongs to the plan.
+- **Acceptance criteria**: one observable outcome each, numbered `AC-1`, `AC-2` in order, each with a concrete value that one run settles (a status code, a field, a count, a message, a limit). "Works properly", "handles errors gracefully" or "is fast" is not a criterion. Write them in a When/Then shape when it helps. An AC says what someone can observe, never how: no file names, layers or classes. The check refuses them, because the how belongs to the implementation skill's own plan.
 - **Tasks**: only when the size check found more than one task. One line each: `- **T-1**: <outcome someone can watch>. Covers: AC-1, AC-2`. Every AC belongs to exactly one task. Delete the section for a single task.
 - **Contract**: the request and response, the event payload or the interface the task adds or changes, with the validation rule for each field. Delete the section when the task changes no contract.
 - **Design notes**: only new design the agent could not discover by reading the code (a new state, a migration). Delete the section when there is none.
 - **Docs read**: the architecture docs read in Step 2, or `none`.
 - **Tests**: do not list individual tests. The rule for implementation is that every new behavior is well tested; the ACs say what behavior.
-- Focus on requirements. Do not dictate file-by-file changes; the plan and the builder settle those.
+- Focus on requirements. Do not dictate file-by-file changes; the team's implementation skill settles those in its own plan, made from the Jira task.
 
 ### Step 5: Check the spec
 
@@ -71,7 +71,7 @@ Set `state.md` to `spec-awaiting-approval` and stop. Present, in this order:
 4. Defaults you picked that the user may want to correct
 5. The path to `spec.md`
 
-Do not write `plan.md`, do not start implementation, and do not treat silence or "looks good so far" as approval.
+Do not start implementation, and do not treat silence or "looks good so far" as approval.
 
 ### Step 7: Record the approval
 
@@ -85,12 +85,14 @@ If the user asks for changes instead, apply them, add each one as a `D-N` entry 
 
 ### Step 8: Commit the refinement
 
-Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/decisions.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> spec approved`. Commit on the task branch, locally, never on the default branch. If the current branch is the default one, ask once whether to create the task branch, named with the story key (`feature/PAY-1234-<slug>`, or the convention in `decisions.md`), because the implementation skill finds the Jira card by the branch; create it with `git switch -c` only on the user's yes. Never push: pushing needs the user's go-ahead for that action. Tell the user the commit hash and branch, because other worktrees see the files once they are on that branch.
+Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/decisions.md` if it changed), naming each path, so unrelated staged changes stay out. Follow the repository's commit convention; without one, use `docs(refinement): <task> spec approved`. Commit on the task branch, locally, never on the default branch. If the current branch is the default one, ask once whether to create the task branch, named with the story key (`feature/PAY-1234-<slug>`, or the convention in `decisions.md`), because the implementation skill finds the Jira card by the branch; create it with `git switch -c` only on the user's yes. Never push: pushing needs the user's go-ahead for that action. Write the commit hash on the `Spec commit` line of `state.md`; the verify phase diffs from it. Tell the user the commit hash and branch, because other worktrees see the files once they are on that branch.
 
 ### Step 9: Publish the spec to Jira
 
 Read `references/jira.md`, section "Stage 1: after the spec", and follow it. In short: read the story from the `Jira story` line, find or propose the backend subtask (one per task when the spec has `## Tasks`) with the refinement text, and propose moving the story from the technical refinement status to ready for development. Show every change at once and make them only on the user's yes in this session. Without a Jira connector, hand over the text ready to paste and the steps. Set `state.md` to `ready-for-development` once the story moved, and commit the updated `state.md` the same way as Step 8.
 
-### Step 10: Ask whether to plan
+### Step 10: Offer the sprint backlog and stop
 
-Ask the user whether to make the plan now. On yes, continue with `references/plan.md`. On no, set the next step in `state.md` to `plan` and stop.
+Follow `references/jira.md`, section "Stage 2: into the sprint": ask whether to move the story to the sprint backlog and assign the story and subtasks that have no assignee. On yes, make the changes, read them back and set `state.md` to `in-sprint-backlog`. On no, leave the phase at `ready-for-development`.
+
+Then stop. This skill writes no implementation plan: the team's implementation skill reads the refinement from the backend subtask and makes its own plan. Set the next step in `state.md` to `implement with the team's skill, then come back for verify`, commit `state.md` the same way as Step 8, and tell the user to come back to this skill for the verify phase once the work is implemented.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic checks for an andy-refinement spec.md.
+"""Deterministic checks for an andy-spec spec.md.
 
 Usage:
     python3 validate_spec.py docs/refinement/<task> [--require-approved] [--json]
@@ -194,7 +194,7 @@ def check(task_dir: Path, require_approved: bool) -> tuple[int, list[str], list[
             errors.append(f"AC-{number} uses vague wording ({', '.join(vague)}); state one observable outcome with a concrete value")
         how = find_how(body)
         if how:
-            errors.append(f"AC-{number} says how, not what ({', '.join(how)}); describe the observable outcome and leave files and layers to the plan")
+            errors.append(f"AC-{number} says how, not what ({', '.join(how)}); describe the observable outcome and leave files and layers to the implementation plan")
 
     if "Tasks" in sections:
         check_tasks(sections["Tasks"], numbers, errors)
@@ -203,7 +203,7 @@ def check(task_dir: Path, require_approved: bool) -> tuple[int, list[str], list[
     items = [line for line in open_questions.splitlines() if line.strip().startswith(("-", "*"))]
     real_items = [line for line in items if line.strip("-* ").lower() not in ("none", "nenhuma", "nenhum", "")]
     if real_items:
-        warnings.append(f"{len(real_items)} open question(s) remain; make sure none blocks the plan before approval")
+        warnings.append(f"{len(real_items)} open question(s) remain; make sure none blocks implementation before approval")
 
     if not any(re.match(r"^\*\*Docs read\*\*:\s*\S", line.strip()) for line in lines):
         errors.append("spec.md has no '**Docs read**:' line; list the architecture docs read, or 'none'")
@@ -223,7 +223,7 @@ def check(task_dir: Path, require_approved: bool) -> tuple[int, list[str], list[
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check an andy-refinement spec.md")
+    parser = argparse.ArgumentParser(description="Check an andy-spec spec.md")
     parser.add_argument("task_dir", help="Task folder, e.g. docs/refinement/my-task (or the spec.md path)")
     parser.add_argument("--require-approved", action="store_true", help="Fail unless the approval line is present")
     parser.add_argument("--json", action="store_true", help="Print the result as JSON")

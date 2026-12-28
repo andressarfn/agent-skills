@@ -1,24 +1,24 @@
-# Phase 3: verify
+# Phase 2: verify
 
-Read this when the user comes back after implementing, or `state.md` says `implementing` or `verifying`. The verifier is never the author: a fresh subagent with none of the implementation context checks the work against the approved spec and plan before the pull request.
+Read this when the user comes back after implementing, or `state.md` says `implementing` or `verifying`. The verifier is never the author: a fresh subagent with none of the implementation context checks the work against the approved spec before the pull request.
 
 ### Step 0: Resume
 
-Read `state.md`, `spec.md`, `plan.md`, `docs/refinement/decisions.md` and, if it exists, `verify.md`. If `verify.md` holds a round that is not closed, continue it; never start a third round.
+Read `state.md`, `spec.md`, `docs/refinement/decisions.md` and, if it exists, `verify.md`. If `verify.md` holds a round that is not closed, continue it; never start a third round.
 
 ### Step 1: Check that there is something to verify
 
-1. Run `scripts/validate_plan.py <task-dir> --require-approved`. If the plan is not approved, stop and route back to the plan phase.
-2. Take the base from the `Plan commit` line of `state.md`. If it is missing, ask the user for the base branch or commit.
+1. Run `scripts/validate_spec.py <task-dir> --require-approved`. If the spec is not approved, stop and route back to the spec phase.
+2. Take the base from the `Spec commit` line of `state.md` when `git merge-base --is-ancestor <commit> HEAD` succeeds. If the line is missing or the commit is not in this branch's history, ask the user for the base branch or commit.
 3. Run `git log --oneline <base>..HEAD` and `git status --short`. If there are no commits after the base, the implementation is not there yet: say so and stop. If the tree has uncommitted changes, ask the user to commit or stash them first, because the verifier checks commits, not a moving tree.
 4. Record `HEAD` as the head commit for this round.
 
 ### Step 2: Dispatch the verifier
 
-Start one fresh subagent. Give it only: the paths of `spec.md` and `plan.md`, the base and head commits, the test command the repository uses (ask the user once if you cannot find it in the README, Makefile or package scripts) and the prompt below, word for word. Do not give it this conversation, your notes or your opinion of the work.
+Start one fresh subagent. Give it only: the path of `spec.md`, the base and head commits, the test command the repository uses (ask the user once if you cannot find it in the README, Makefile or package scripts) and the prompt below, word for word. Do not give it this conversation, your notes or your opinion of the work.
 
 ```
-You verify an implementation you did not write. Read spec.md and plan.md, then the diff `git diff BASE..HEAD -- . ':!docs/refinement'`.
+You verify an implementation you did not write. Read spec.md, then the diff `git diff BASE..HEAD -- . ':!docs/refinement'`.
 For every acceptance criterion AC-N in spec.md:
 - Find the code and the test that make it true. Run the tests that cover it.
 - When a test is missing or unclear, confirm the behavior with one throwaway probe (a script or a request) and delete the probe afterwards. Never edit tracked files.

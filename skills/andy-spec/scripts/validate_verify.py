@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic checks for an andy-refinement verify.md.
+"""Deterministic checks for an andy-spec verify.md.
 
 Usage:
     python3 validate_verify.py docs/refinement/<task> [--json]
@@ -146,7 +146,7 @@ def run(task_dir: Path) -> tuple[int, list[str], list[str]]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check an andy-refinement verify.md against its spec.md")
+    parser = argparse.ArgumentParser(description="Check an andy-spec verify.md against its spec.md")
     parser.add_argument("task_dir", help="Task folder, e.g. docs/refinement/my-task")
     parser.add_argument("--json", action="store_true", help="Print the result as JSON")
     args = parser.parse_args(argv)

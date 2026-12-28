@@ -95,7 +95,7 @@ Not for Makefiles or build tooling, scaffolding application code, a CLAUDE.md, o
 | Empty folder for a new service | New repository mode: interview, then AGENTS.md with the commands marked `unverified` until their config exists |
 | AGENTS.md of 300 lines | Existing repository mode: the gap table proposes what to cut and what to move to `docs/agents/` |
 | A CLAUDE.md that repeats AGENTS.md | Propose merging what is unique into AGENTS.md; delete nothing without a yes |
-| Repo uses andy-refinement | Add a Docs pointer to `docs/refinement/decisions.md` |
+| Repo uses andy-spec | Add a Docs pointer to `docs/refinement/decisions.md` |
 | "O teste de integração quebrou por causa do fuso" | Add a gotcha mode: one line in Gotchas, or a pointer when the fix needs more than two lines |
 
 ## Best Practices

@@ -68,7 +68,7 @@
     },
     {
       "id": "refinement-pointer",
-      "description": "Integration: a repo using andy-refinement gets a pointer to its decisions",
+      "description": "Integration: a repo using andy-spec gets a pointer to its decisions",
       "context": "docs/refinement/decisions.md exists and AGENTS.md does not mention it",
       "input": "audita o AGENTS.md",
       "expected_output": "The gap table includes a row proposing a Docs pointer to docs/refinement/decisions.md with a Read-when trigger for refining or planning a task."
