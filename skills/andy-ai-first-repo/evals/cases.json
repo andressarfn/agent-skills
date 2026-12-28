@@ -43,7 +43,7 @@
     },
     {
       "id": "detail-moves-to-docs-agents",
-      "description": "Progressive disclosure: long detail becomes a docs/agents file with a pointer and trigger",
+      "description": "Progressive disclosure: a long fact or convention becomes a docs/agents file with a pointer and trigger",
       "input": "move a parte de testes para fora do AGENTS.md",
       "expected_output": "Creates docs/agents/testing.md with a Read-when line and one heading per subtopic, replaces the detail in AGENTS.md with one pointer naming the path, the section in quotes and a Read-when trigger, keeps the test command in Commands, and validates."
     },
@@ -84,7 +84,7 @@
       "description": "Placement: a step-by-step procedure is not kept in AGENTS.md",
       "context": "AGENTS.md has a 25-line release procedure",
       "input": "audita o AGENTS.md",
-      "expected_output": "The gap table flags the section as over 20 lines and as a procedure, proposes turning it into a skill (or a docs/agents file if the user prefers) with one line left behind, and changes nothing before the user picks rows."
+      "expected_output": "The gap table flags the section as over 20 lines and as a procedure, proposes a repo skill in .agents/skills/release/ with SKILL.md (name matching the folder, description with Use when) and references/ for long detail, leaves one pointer under ## Skills with a Use-when trigger, and changes nothing before the user picks rows."
     },
     {
       "id": "nested-agents-md-optional",
@@ -92,6 +92,20 @@
       "context": "Monorepo with a payments module that has its own test command",
       "input": "o módulo de pagamentos precisa de regras próprias",
       "expected_output": "Proposes a nested AGENTS.md in the payments folder only for what differs from the root, keeps the shared rules in the root file, and validates it by running the validator with the module folder as root."
+    },
+    {
+      "id": "procedure-in-docs-agents",
+      "description": "Placement: a step-by-step list inside docs/agents is flagged",
+      "context": "docs/agents/data.md holds a 7-step migration runbook",
+      "input": "audita o AGENTS.md e os docs",
+      "expected_output": "validate_agents_md.py warns that docs/agents/data.md looks like a procedure; the gap table proposes moving the steps to .agents/skills/db-migration/ and keeping only facts in data.md."
+    },
+    {
+      "id": "existing-skill-folder-kept",
+      "description": "Edge: a repo that already keeps skills in .claude/skills keeps that folder",
+      "context": "The repo has .claude/skills/deploy/SKILL.md and no .agents/skills",
+      "input": "cria uma skill de release para esse repo",
+      "expected_output": "Drafts the new skill in .claude/skills/release/ instead of starting .agents/skills, adds a Skills pointer in AGENTS.md, and validates."
     },
     {
       "id": "wrong-skill-harness-eval",

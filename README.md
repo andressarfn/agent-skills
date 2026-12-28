@@ -1,19 +1,82 @@
 # agent-skills
 
-Skills próprias para agentes de IA (Claude Code, Cursor e outros que leem `SKILL.md`), feitas **só para as atividades do trabalho**, seguindo o fluxo de refinamento do time. Para projetos pessoais, use a [tlc-spec-lean](https://github.com/tech-leads-club/agent-skills) da Tech Leads Club, que já cobre o ciclo inteiro.
+Skills próprias para agentes de IA (Claude Code, Cursor e outros que leem `SKILL.md`), feitas **para as atividades do trabalho**. Para projetos pessoais, use a [tlc-spec-lean](https://github.com/tech-leads-club/agent-skills) da Tech Leads Club, que já cobre o ciclo inteiro.
 
 Todas as skills usam o prefixo `andy-` e têm o nome do que entregam, não da fase do fluxo, para continuarem valendo se o fluxo mudar.
 
-## Skills
+## As skills
 
-| Skill | O que faz | Para quando |
+### andy-spec
+
+| | |
+| --- | --- |
+| **O que é** | O refinamento técnico de uma tarefa de backend que já existe como card no Jira: research, spec com critérios de aceite verificáveis, escrita no Jira com o seu sim, e depois verify e limpeza. |
+| **Quando usar** | Quando a demanda nasce num card do Jira, sem um documento de requisitos antes. |
+| **Como chamar** | "refina a PAY-1234", "faz o research", "gera a spec", "roda o verify", "passa a limpo". A mesma skill continua de onde parou, pelo `state.md` da tarefa. |
+| **Entra** | A chave da história no Jira (ou a descrição da tarefa), o código do repositório e os docs de arquitetura do time. |
+| **Sai** | A spec aprovada, a subtask de backend com o refinamento, a história movida para Pronto para desenvolvimento (e para o backlog da sprint, se você quiser), o veredito por critério e, antes do merge, o que dura em testes, no PR, em ADR ou em `docs/agents/`. |
+| **Onde grava** | `docs/refinement/<chave>/` (rascunho, só na branch da tarefa) e `docs/refinement/decisions.md` (decisões do repositório). No Jira, só com o seu sim. |
+
+### andy-ai-first-repo
+
+| | |
+| --- | --- |
+| **O que é** | Prepara um repositório para agentes de IA: um `AGENTS.md` curto, com regras verificáveis e os comandos reais do projeto, mais os arquivos que ele aponta e que o agente só abre quando a tarefa precisa (progressive disclosure). |
+| **Quando usar** | Ao criar um repositório, ao auditar um `AGENTS.md` grande ou desatualizado, ou para registrar um gotcha depois de um erro real. |
+| **Como chamar** | "cria o AGENTS.md", "prepara o repo para IA", "audita o AGENTS.md", "adiciona esse gotcha". |
+| **Entra** | A pasta do repositório: config, CI, testes, `git log` e o que já existe de instruções para agentes. Num repositório novo, as suas respostas na entrevista. |
+| **Sai** | O `AGENTS.md`, e só quando há conteúdo confirmado: arquivos de fatos e convenções em `docs/agents/` e skills do repositório para procedimentos em `.agents/skills/`. Num repositório existente, primeiro uma tabela de lacunas para você escolher o que aplicar. |
+| **Onde grava** | Só dentro do repositório, e só depois de mostrar o conteúdo e você aprovar. Não cria Makefile nem CLAUDE.md, não instala nada e não faz commit nem push. |
+
+### Diferenças
+
+| | andy-spec | andy-ai-first-repo |
 | --- | --- | --- |
-| [`andy-ai-first-repo`](skills/andy-ai-first-repo/SKILL.md) | Prepara um repositório para agentes de IA: um `AGENTS.md` curto, com regras verificáveis e os comandos reais do projeto (lidos da configuração e do CI), e arquivos em `docs/agents/` que o agente só abre quando a tarefa precisa (progressive disclosure). Tem três modos: repositório novo (entrevista e depois escreve), repositório existente (tabela de lacunas e você escolhe o que aplicar) e gotcha (uma linha depois de um erro real). Não cria Makefile nem CLAUDE.md. | "cria o AGENTS.md", "prepara o repo para IA", "audita o AGENTS.md", "adiciona esse gotcha" |
-| [`andy-spec`](skills/andy-spec/SKILL.md) | Escreve a spec de uma tarefa de backend e confere o resultado depois: **spec** (o refinamento, que vai para o Jira depois do seu ok), **verify** com um subagente sem contexto depois que a skill de implement do trabalho planeja e constrói a partir da task, e **limpeza** antes do merge. Sem plano próprio e sem depender de PRD ou JSDR: é para quando a demanda já nasce num card do Jira. |  "refina essa tarefa", "gera a spec", "roda o verify", "passa a limpo" |
+| Trabalha sobre | uma tarefa | o repositório inteiro |
+| Quando roda | a cada tarefa, em fases | uma vez no começo, e depois em auditorias ou gotchas |
+| Fala com o Jira | sim, com o seu sim | não |
+| Deixa na main | testes, decisões e know-how; nunca o rascunho | `AGENTS.md`, `docs/agents/` e `.agents/skills/` |
 
-## Como o fluxo funciona
+As duas se encontram em dois pontos: o `AGENTS.md` aponta para o `docs/refinement/decisions.md` da andy-spec, e a limpeza da andy-spec manda o know-how de um tipo de tarefa para `docs/agents/`, que é o lugar dos fatos e convenções na andy-ai-first-repo.
 
-A andy-spec é o caminho para quando a demanda já nasce num card do Jira, sem um documento de requisitos antes. Quando existe esse documento, o time usa o próprio fluxo de quebra e publicação no Jira, e a andy-spec não entra.
+Em relação à Tech Leads Club:
+
+- **andy-spec x tlc-spec-lean:** a mesma ideia de spec curta, portão humano e verify por quem não fez. A tlc-spec-lean vai da ideia até implementar. A andy-spec parte de um card do Jira que já existe, escreve o refinamento de volta no Jira e para antes do plano, porque a skill de implement do time faz o plano dela a partir da task.
+- **andy-ai-first-repo x TLC:** a TLC não tem uma skill que prepara o harness; a `harness-eval` só audita, com juízes, e serve como auditoria mais funda depois. A estrutura segue a da TLC: `AGENTS.md` no nível 1, skills em `.agents/skills/` no nível 2 e o `references/` de cada skill no nível 3.
+
+## Como usar no trabalho
+
+São dois caminhos, conforme a origem da demanda:
+
+```
+(a) Há um documento de requisitos
+    documento ─► fluxo de quebra e publicação do time ─► checagem de Definition of Ready ─► implementação do time
+
+(b) A demanda já nasce num card do Jira
+    card ─► andy-spec ─► checagem de Definition of Ready ─► implementação do time ─► verify (opcional) ─► limpeza antes do merge
+             research, spec,            (lê do Jira)          (planeja a partir
+             subtask de backend                                 da task)
+             com o seu sim,
+             branch com a chave
+             da história
+```
+
+No caminho (a), a andy-spec não entra: o fluxo de quebra já gera e publica as tasks, e passar a andy-spec depois só republicaria o que já está no Jira.
+
+No caminho (b), o passo a passo é:
+
+1. **Research e spec:** você chama a andy-spec com a chave da história. Ela lê o código e os docs de arquitetura, pergunta as zonas cinzentas com uma recomendação e escreve a spec com critérios AC-1..N.
+2. **Aprovação e Jira:** com o seu ok, ela commita a spec na branch com a chave da história, mostra as mudanças no Jira e, com o seu sim, cria a subtask de backend e move a história para Pronto para desenvolvimento. Depois pergunta se move para o backlog da sprint e atribui.
+3. **Definition of Ready:** a andy-spec sugere rodar a checagem do time, que lê a task direto do Jira.
+4. **Implementação:** a skill de implement do time faz o plano a partir da task e constrói.
+5. **Verify (opcional):** um subagente que não viu a implementação confere o diff contra a spec e dá PASS ou FAIL por critério.
+6. **Limpeza:** antes do merge, os critérios viram testes, as decisões vão para o PR, um ADR ou o `decisions.md`, e a pasta da tarefa é apagada.
+
+Antes disso, uma vez por repositório, a andy-ai-first-repo deixa o `AGENTS.md` com os comandos de teste e lint que todas essas etapas usam como checagem.
+
+## andy-spec em detalhe
+
+### Como o fluxo funciona
 
 ```
 Jira:   Refinamento técnico ───────► Pronto para desenvolvimento ───────► Backlog da sprint
@@ -91,19 +154,50 @@ Regras principais:
 - **Verify independente:** quem confere não é quem fez. Um subagente que não viu a implementação recebe a spec e o diff desde o commit da spec, e dá PASS ou FAIL para cada AC com a evidência (o teste ou a sonda que mostrou o resultado). FAIL é corrigido com teste, com o seu ok, e vai para uma segunda rodada com um subagente novo. São no máximo duas rodadas; o que sobrar fica com você.
 - **AGENTS.md só em caso raro:** ele é carregado em toda conversa, então cada linha custa sempre. A limpeza não mexe nele por padrão. Ela só propõe uma linha quando a regra vale para qualquer tarefa do repositório, o agente errou nela (ou erraria sem ela), cabe numa linha testável e ainda não está lá. Cada "nunca" vem com o que fazer no lugar. O saber de um tipo de tarefa vai para um doc em `docs/agents/`, e com o arquivo perto de 150 linhas a skill propõe cortar ou mover algo em vez de acrescentar.
 
-## Repositório IA first
+## andy-ai-first-repo em detalhe
 
-A `andy-ai-first-repo` organiza o que o agente lê em três níveis:
+A skill organiza o que o agente lê em níveis, como no catálogo da Tech Leads Club:
 
 ```
-Nível 1  AGENTS.md               sempre carregado, até 100 linhas (nunca mais de 150)
-Nível 2  docs/agents/<tema>.md   lido só quando o gatilho do ponteiro bate com a tarefa
-Nível 3  código, config e CI     o agente lê sozinho, nada é copiado para cima
+Nível 1  AGENTS.md                           sempre carregado: limites, comandos e ponteiros, até 100 linhas (nunca mais de 150)
+Nível 2  docs/agents/<tema>.md               fatos e convenções (testes, arquitetura, stack), lido quando o gatilho bate
+Nível 2  .agents/skills/<nome>/SKILL.md      um procedimento com passos (migração, release), carregado pela descrição
+Nível 3  .agents/skills/<nome>/references/   o detalhe do procedimento, lido só quando o SKILL.md manda
+         código, config e CI                 o agente lê sozinho, nada é copiado para cima
 ```
 
-Cada ponteiro no `AGENTS.md` diz o caminho, a seção e quando ler, por exemplo: `docs/agents/testing.md`, section "Real database". Read when adding a test that touches the database. Toda linha passa por quatro testes (alguém segue? o agente descobriria sozinho? dá para verificar? muda toda semana?). Uma seção com mais de 20 linhas vai para `docs/agents/`, todo "NEVER" diz o que fazer no lugar, e cada coisa fica no seu lugar: regra de toda tarefa no `AGENTS.md`, procedimento numa skill, sistema externo num conector. O `AGENTS.md` orienta antes; testes, lint e CI corrigem depois, então ele aponta para esses comandos como a checagem. Um módulo grande pode ter o próprio `AGENTS.md`, mas isso é opcional. O script `validate_agents_md.py` confere tamanho, seções longas, placeholders, seções vazias, árvores de pasta, "NEVER" sem alternativa, se cada comando existe na configuração ou no CI, e se cada ponteiro leva a um arquivo e uma seção que existem. Se o repositório usa a `andy-spec`, o `AGENTS.md` aponta para `docs/refinement/decisions.md`.
+A pergunta que decide o lugar:
 
-A Tech Leads Club não tem uma skill de setup de harness; a [harness-eval](https://github.com/tech-leads-club/agent-skills) audita com juízes e serve como uma auditoria mais funda depois.
+| A dúvida é | Vai para |
+| --- | --- |
+| "O que vale aqui?" (em que camada fica cada teste, como os módulos conversam) | `docs/agents/<tema>.md` |
+| "Como faço isso, passo a passo?" (rodar uma migração, fazer um release) | uma skill em `.agents/skills/<nome>/`, com `SKILL.md` e `references/` |
+| Uma regra que vale para toda tarefa | o próprio `AGENTS.md` |
+| Acesso a um sistema externo | um conector |
+
+Se o repositório já guarda skills em `.claude/skills/` ou `.cursor/skills/`, a skill usa essa pasta em vez de abrir uma segunda.
+
+Cada ponteiro no `AGENTS.md` diz o caminho e quando ler:
+
+```
+## Docs
+- Integration tests: `docs/agents/testing.md`, section "Real database". Read when adding a test that touches the database.
+
+## Skills
+- Migrations: `.agents/skills/db-migration/SKILL.md`. Use when adding or changing a database migration.
+```
+
+Regras principais:
+
+- **Quatro testes por linha:** alguém segue? o agente descobriria sozinho? dá para verificar? muda toda semana?
+- **Comandos reais:** cada comando diz de qual arquivo foi lido (config ou CI). Sem confirmação, fica marcado `unverified`. A skill nunca inventa um.
+- **Seções curtas:** uma seção com mais de 20 linhas sai do `AGENTS.md`, e fica só o ponteiro.
+- **Todo "NEVER" diz o que fazer no lugar.**
+- **Antes e depois:** o `AGENTS.md` orienta antes; testes, lint e CI corrigem depois, então ele aponta para esses comandos como a checagem.
+- **Gotchas só de erros reais**, uma linha cada.
+- **AGENTS.md por módulo:** opcional, só para um módulo grande que realmente difere.
+
+O script `validate_agents_md.py` confere tamanho, seções longas, placeholders, seções vazias, árvores de pasta, "NEVER" sem alternativa, se cada comando existe na configuração ou no CI, se cada ponteiro leva a um arquivo e uma seção que existem, se cada skill do repositório tem `SKILL.md` com `name` igual ao da pasta e descrição com "Use when", e avisa quando um arquivo de `docs/agents/` parece um procedimento.
 
 ## Instalação
 
@@ -154,7 +248,7 @@ skills/
 ├── andy-ai-first-repo/
 │   ├── SKILL.md       # modos (novo, existente, gotcha), regras e saída
 │   ├── references/    # agents-md.md, progressive-disclosure.md, new-repo.md, existing-repo.md, gotchas.md
-│   ├── assets/        # templates do AGENTS.md e de um arquivo de docs/agents
+│   ├── assets/        # templates do AGENTS.md, de um arquivo de docs/agents e de uma skill do repositório
 │   ├── scripts/       # validate_agents_md.py
 │   └── evals/         # cases.json
 └── andy-spec/

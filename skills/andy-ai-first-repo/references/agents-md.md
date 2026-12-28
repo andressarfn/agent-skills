@@ -15,7 +15,7 @@ What goes in the one file every agent loads on every task, and how to check each
 
 ## Principles
 
-- **Short.** Target under 100 lines, never more than 150. Move detail to `docs/agents/` (see `progressive-disclosure.md`).
+- **Short.** Target under 100 lines, never more than 150. Move facts to `docs/agents/` and procedures to `.agents/skills/` (see `progressive-disclosure.md`).
 - **Verifiable.** Every rule can be checked by reading a diff or running a command.
 - **Exact commands.** Each one is read from the project's config or CI. Never invent one.
 - **No trees, no generated lists.** Folder structures and lists copied from code go stale.
@@ -32,18 +32,18 @@ What goes in the one file every agent loads on every task, and how to check each
 | The project's tools (which runner, which test tool) | Text generated from the code |
 | Rules someone can check in a diff or a run | Vague advice ("write clean code") |
 | Short real examples, a line or two, from this repo | Instructions for one task (they go in the ticket or the prompt) |
-| Pointers to `docs/agents/` | Anything the README already says |
+| Pointers to `docs/agents/` and `.agents/skills/` | Anything the README already says |
 
 ## Where a rule belongs
 
 | It is | It goes to |
 | --- | --- |
 | A rule that applies to every task | AGENTS.md |
-| Detail one kind of task needs | `docs/agents/<topic>.md`, with a pointer |
-| A procedure with steps (release, migration, refinement) | a skill |
+| A fact or convention one kind of task needs (testing, architecture, stack) | `docs/agents/<topic>.md`, with a pointer under Docs |
+| A procedure with steps (release, migration) | a repo skill in `.agents/skills/<name>/`, with a pointer under Skills |
 | Access to an external system (tracker, database, cloud) | a connector |
 
-A procedure found in AGENTS.md during an audit is a gap row: propose turning it into a skill and leaving one line behind.
+A procedure found in AGENTS.md during an audit is a gap row: propose turning it into a repo skill and leaving one pointer behind. The same holds for a procedure found in a docs/agents file.
 
 ## The four tests
 
@@ -66,6 +66,7 @@ Start from `assets/AGENTS.template.md`. Sections, in this order:
 | Architecture | 3 to 5 lines on the shape the user confirmed | the shape is unknown |
 | Conventions | only the rules below that apply | none apply |
 | Docs | one pointer per docs/agents topic | no docs/agents files yet |
+| Skills | one pointer per repo skill | no repo skills yet |
 | Gotchas | one line per real trap | no trap has happened yet |
 
 Delete any section that does not apply. Never leave an empty heading.
@@ -113,4 +114,5 @@ Use when the validator cannot run.
 - [ ] Every command has a Source file that defines it, or says `unverified`
 - [ ] Every path in AGENTS.md exists; every quoted section exists in its file
 - [ ] Every Docs pointer has a "Read when" trigger
-- [ ] Every docs/agents file has a pointer from AGENTS.md
+- [ ] Every docs/agents file and repo skill has a pointer from AGENTS.md
+- [ ] Every repo skill has a SKILL.md whose `name` matches its folder and whose description says when to use it

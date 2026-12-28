@@ -14,7 +14,7 @@ For a folder with no AGENTS.md and little or no code.
    - Architecture: 3 to 5 lines from the confirmed shape, or no section.
    - Conventions: only the ones the user confirmed (see `agents-md.md`).
    - No Gotchas section: nothing has gone wrong yet.
-4. **Draft docs/agents files** only for confirmed detail that does not fit in two lines, as `progressive-disclosure.md` says. Most new repos have none yet.
+4. **Draft docs/agents files or repo skills** only for confirmed facts or procedures that do not fit in two lines, as `progressive-disclosure.md` says. Most new repos have none yet; never invent a procedure the team does not run.
 5. **Validate.** Run `validate_agents_md.py <repo-root>` on the drafts until it exits 0 (warnings for `unverified` commands are expected).
 6. **Show and write.** Show every file in full and write only after the user's yes.
 7. **Propose a `.gitignore` and a `.env.example`** for the stack when they do not exist. Create each only after confirmation. `.env.example` holds variable names only.

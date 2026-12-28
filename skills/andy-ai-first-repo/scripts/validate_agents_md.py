@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a repository's AGENTS.md and docs/agents/ files.
+"""Check a repository's AGENTS.md, docs/agents/ files and repo skills.
 
 Read-only: it never runs the project's commands.
 
@@ -29,6 +29,10 @@ MARKER_RE = re.compile(r"\b(TODO|TBD|FIXME|XXX)\b|<!--")
 CODE_SPAN_RE = re.compile(r"`([^`\n]+)`")
 POINTER_RE = re.compile(r'`([^`\s]+\.md)`\s*,\s*section\s+"([^"]+)"', re.IGNORECASE)
 FILE_EXT_RE = re.compile(r"\.[A-Za-z0-9]{1,6}$")
+STEP_RE = re.compile(r"^\s*\d+\.\s+\S")
+SKILL_DIRS = [".agents/skills", ".claude/skills", ".cursor/skills"]
+STRICT_PREFIXES = ("docs/",) + tuple(d + "/" for d in SKILL_DIRS)
+PROCEDURE_STEPS = 5
 
 CONFIG_FILES = [
     "package.json", "pyproject.toml", "Makefile", "makefile", "GNUmakefile",
@@ -141,7 +145,7 @@ def check_pointers(rel, lines, root, report):
                 )
 
 
-def check_paths(rel, lines, root, report, skip_lines):
+def check_paths(rel, lines, root, report, skip_lines, base=None):
     for number, line, in_fence in outside_fences(lines):
         if in_fence or number in skip_lines:
             continue
@@ -153,10 +157,10 @@ def check_paths(rel, lines, root, report, skip_lines):
                 continue
             if not (FILE_EXT_RE.search(span) or span.endswith("/")):
                 continue
-            if (root / span).exists():
+            if (root / span).exists() or (base is not None and (base / span).exists()):
                 continue
             where = f"{rel}:{number}"
-            if span.startswith("docs/"):
+            if span.startswith(STRICT_PREFIXES) or (base is not None and span.startswith("references/")):
                 report.error(where, f"`{span}` does not exist. Fix the path or create the file.")
             else:
                 report.warn(where, f"`{span}` not found in the repo. Check the path is right.")
@@ -287,8 +291,8 @@ def check_commands(rel, lines, root, report):
     return command_lines
 
 
-def check_docs_section(rel, lines, report):
-    start, body = section_lines(lines, "Docs")
+def check_pointer_section(rel, lines, report, title, triggers):
+    start, body = section_lines(lines, title)
     if start is None:
         return
     for offset, line in enumerate(body, start + 1):
@@ -297,9 +301,57 @@ def check_docs_section(rel, lines, report):
             continue
         where = f"{rel}:{offset}"
         if not CODE_SPAN_RE.search(stripped):
-            report.error(where, "Docs pointer has no path in backticks.")
-        if "read when" not in stripped.lower():
-            report.error(where, 'Docs pointer has no trigger. End it with "Read when <kind of task>."')
+            report.error(where, f"{title} pointer has no path in backticks.")
+        if not any(t in stripped.lower() for t in triggers):
+            report.error(where, f'{title} pointer has no trigger. End it with "{triggers[0].capitalize()} <kind of task>."')
+
+
+def parse_frontmatter(lines):
+    if not lines or lines[0].strip() != "---":
+        return None
+    fields = {}
+    for line in lines[1:]:
+        if line.strip() == "---":
+            return fields
+        match = re.match(r"^([A-Za-z_-]+):\s*(.*)$", line)
+        if match:
+            fields[match.group(1)] = match.group(2).strip().strip("'\"")
+    return None
+
+
+def check_repo_skills(root, agents_text, report):
+    for skills_dir in SKILL_DIRS:
+        folder = root / skills_dir
+        if not folder.is_dir():
+            continue
+        for skill in sorted(p for p in folder.iterdir() if p.is_dir()):
+            skill_rel = skill.relative_to(root).as_posix()
+            skill_md = skill / "SKILL.md"
+            if not skill_md.is_file():
+                report.error(skill_rel, "skill folder has no SKILL.md (exact casing). Add it or delete the folder.")
+                continue
+            md_rel = f"{skill_rel}/SKILL.md"
+            md_lines = read_lines(skill_md)
+            front = parse_frontmatter(md_lines)
+            if front is None:
+                report.error(md_rel, "no frontmatter between --- lines. Add name and description.")
+            else:
+                if front.get("name") != skill.name:
+                    report.error(md_rel, f'frontmatter name "{front.get("name", "")}" does not match the folder "{skill.name}".')
+                description = front.get("description", "")
+                if not description:
+                    report.error(md_rel, "frontmatter has no description. Say what it does and when to use it.")
+                elif "use when" not in description.lower():
+                    report.warn(md_rel, 'description has no "Use when". Agents pick a skill from this line alone.')
+            check_common(md_rel, md_lines, report)
+            check_paths(md_rel, md_lines, root, report, set(), base=skill)
+            refs = skill / "references"
+            if refs.is_dir():
+                for ref in sorted(refs.rglob("*.md")):
+                    ref_rel = ref.relative_to(root).as_posix()
+                    check_common(ref_rel, read_lines(ref), report)
+            if skill_rel not in agents_text:
+                report.warn(skill_rel, 'no pointer from AGENTS.md. Add one under "## Skills" with "Use when".')
 
 
 def check_never_alternatives(rel, lines, report):
@@ -371,7 +423,8 @@ def main():
 
     check_common(rel, lines, report)
     command_lines = check_commands(rel, lines, root, report)
-    check_docs_section(rel, lines, report)
+    check_pointer_section(rel, lines, report, "Docs", ("read when",))
+    check_pointer_section(rel, lines, report, "Skills", ("use when", "read when"))
     check_never_alternatives(rel, lines, report)
     check_section_length(rel, lines, report)
     check_pointers(rel, lines, root, report)
@@ -388,6 +441,10 @@ def main():
             check_pointers(doc_rel, doc_lines, root, report)
             if doc_rel not in agents_text:
                 report.warn(doc_rel, 'no pointer from AGENTS.md. Add one under "## Docs" with a trigger, or delete the file.')
+            steps = sum(1 for line in doc_lines if STEP_RE.match(line))
+            if steps >= PROCEDURE_STEPS:
+                report.warn(doc_rel, f"{steps} numbered steps: this looks like a procedure. Move it to a repo skill in .agents/skills/.")
+    check_repo_skills(root, agents_text, report)
 
     for line in report.errors:
         print(f"ERROR   {line}")

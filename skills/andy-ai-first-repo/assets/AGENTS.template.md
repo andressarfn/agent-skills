@@ -33,5 +33,8 @@
 ## Docs
 - <Topic>: `docs/agents/<file>.md`, section "<Heading>". Read when <kind of task>.
 
+## Skills
+- <Procedure>: `.agents/skills/<name>/SKILL.md`. Use when <kind of task>.
+
 ## Gotchas
 - <What happens.> <What to do instead.>
