@@ -371,6 +371,42 @@ def check_never_alternatives(rel, lines, report):
                 report.warn(f"{rel}:{offset}", "NEVER line names no alternative. Add what to do instead.")
 
 
+DRAFT_DIRS = (".prd", ".design")
+LINK_RE = re.compile(r"https?://\S+")
+
+
+def gitignore_covers(root, name):
+    path = root / ".gitignore"
+    if not path.is_file():
+        return False
+    entries = {line.strip().lstrip("/").rstrip("/") for line in read_lines(path)}
+    return name in entries
+
+
+def check_sources_of_truth(rel, lines, root, report):
+    start, body = section_lines(lines, "Sources of truth")
+    drafts = [d for d in DRAFT_DIRS if (root / d).exists()]
+    if start is None:
+        if drafts:
+            report.warn(rel, f'{", ".join(drafts)} found but no "## Sources of truth" section. Name the space that holds PRDs and design docs.')
+    else:
+        for offset, line in enumerate(body, start + 1):
+            stripped = line.strip()
+            if not stripped.startswith(("-", "*")):
+                continue
+            where = f"{rel}:{offset}"
+            if LINK_RE.search(stripped):
+                continue
+            if "link pending" in stripped.lower():
+                report.warn(where, "source of truth has no link yet. Add the space's link when it exists.")
+            else:
+                report.error(where, 'source of truth has no link. Add the link, or write "link pending".')
+    if start is not None or drafts:
+        for name in DRAFT_DIRS:
+            if not gitignore_covers(root, name):
+                report.warn(".gitignore", f"{name}/ is not ignored. Add it so local drafts stay out of git.")
+
+
 def check_section_length(rel, lines, report):
     heads = headings(lines)
     for index, (number, level, text) in enumerate(heads):
@@ -427,6 +463,7 @@ def main():
     check_pointer_section(rel, lines, report, "Skills", ("use when", "read when"))
     check_never_alternatives(rel, lines, report)
     check_section_length(rel, lines, report)
+    check_sources_of_truth(rel, lines, root, report)
     check_pointers(rel, lines, root, report)
     check_paths(rel, lines, root, report, command_lines)
     check_readme_duplicates(rel, lines, root, report)

@@ -65,6 +65,7 @@ Start from `assets/AGENTS.template.md`. Sections, in this order:
 | Commands | task, exact command, source file | never; at least test and lint |
 | Architecture | 3 to 5 lines on the shape the user confirmed | the shape is unknown |
 | Conventions | only the rules below that apply | none apply |
+| Sources of truth | where PRDs and design docs live, with the link | never in a repo that uses tlc-prd or tlc-discover; see below |
 | Docs | one pointer per docs/agents topic | no docs/agents files yet |
 | Skills | one pointer per repo skill | no repo skills yet |
 | Gotchas | one line per real trap | no trap has happened yet |
@@ -78,6 +79,20 @@ Default limits, kept only when the user agrees:
 - **NEVER:** push directly to `main` (open a pull request instead); put secrets or personal data in code, logs or tests (read secrets from environment variables, use fake data in tests).
 
 Every NEVER line names what to do instead, so the agent is not left without a path.
+
+## Sources of truth
+
+PRDs and design docs (TDDs) do not live in the repository. The source of truth is an external space, such as a Notion space, and AGENTS.md names it in one line:
+
+```
+## Sources of truth
+- PRD and design docs: https://www.notion.so/... (the project's space). Source of truth; local drafts in `.prd/` and `.design/` are git-ignored.
+```
+
+- **Why:** tlc-prd writes drafts to `.prd/<slug>.md` and tlc-discover to `.design/<name>.md`. Once a draft is published to the space, the space is the version people review. tlc-tickets reads AGENTS.md and puts the link in each ticket's Source.
+- **Ask for the link** in the interview or the survey. Never guess one. If the space does not exist yet, write `link pending` in place of the link and list it as a gap in the summary.
+- **Ignore the drafts:** propose `.prd/` and `.design/` in `.gitignore`, created only after the user's yes.
+- **Never copy** the PRD or design doc into AGENTS.md or `docs/agents/`. Point to it.
 
 ## Commands
 
@@ -115,4 +130,5 @@ Use when the validator cannot run.
 - [ ] Every path in AGENTS.md exists; every quoted section exists in its file
 - [ ] Every Docs pointer has a "Read when" trigger
 - [ ] Every docs/agents file and repo skill has a pointer from AGENTS.md
+- [ ] Sources of truth has a link (or `link pending`), and `.prd/` and `.design/` are in `.gitignore`
 - [ ] Every repo skill has a SKILL.md whose `name` matches its folder and whose description says when to use it

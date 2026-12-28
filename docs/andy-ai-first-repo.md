@@ -53,12 +53,13 @@ Regras principais:
 - **Quatro testes por linha:** alguém segue? o agente descobriria sozinho? dá para verificar? muda toda semana?
 - **Comandos reais:** cada comando diz de qual arquivo foi lido (config ou CI). Sem confirmação, fica marcado `unverified`. A skill nunca inventa um.
 - **Seções curtas:** uma seção com mais de 20 linhas sai do `AGENTS.md`, e fica só o ponteiro.
+- **PRD e design doc fora do repositório:** o `AGENTS.md` tem uma linha "Sources of truth" com o link do espaço do projeto (no Notion, por exemplo), que é a fonte da verdade. A skill pergunta o link e nunca inventa; sem espaço ainda, escreve `link pending`. Os rascunhos locais da tlc-prd (`.prd/`) e da tlc-discover (`.design/`) vão para o `.gitignore`, e a tlc-tickets lê o link no `AGENTS.md` para pôr no Source de cada ticket.
 - **Todo "NEVER" diz o que fazer no lugar.**
 - **Antes e depois:** o `AGENTS.md` orienta antes; testes, lint e CI corrigem depois, então ele aponta para esses comandos como a checagem.
 - **Gotchas só de erros reais**, uma linha cada.
 - **AGENTS.md por módulo:** opcional, só para um módulo grande que realmente difere.
 
-O script `validate_agents_md.py` confere tamanho, seções longas, placeholders, seções vazias, árvores de pasta, "NEVER" sem alternativa, se cada comando existe na configuração ou no CI, se cada ponteiro leva a um arquivo e uma seção que existem, se cada skill do repositório tem `SKILL.md` com `name` igual ao da pasta e descrição com "Use when", e avisa quando um arquivo de `docs/agents/` parece um procedimento.
+O script `validate_agents_md.py` confere tamanho, seções longas, placeholders, seções vazias, árvores de pasta, "NEVER" sem alternativa, se cada comando existe na configuração ou no CI, se cada ponteiro leva a um arquivo e uma seção que existem, se cada skill do repositório tem `SKILL.md` com `name` igual ao da pasta e descrição com "Use when", avisa quando um arquivo de `docs/agents/` parece um procedimento, e confere se a linha "Sources of truth" tem link e se `.prd/` e `.design/` estão no `.gitignore`.
 
 ## Em relação à TLC
 

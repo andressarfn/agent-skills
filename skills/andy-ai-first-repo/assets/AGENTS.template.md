@@ -30,6 +30,9 @@
 ## Conventions
 <Only the conventions that apply, one short line each.>
 
+## Sources of truth
+- PRD and design docs: <link to the project's space>. Source of truth; local drafts in `.prd/` and `.design/` are git-ignored.
+
 ## Docs
 - <Topic>: `docs/agents/<file>.md`, section "<Heading>". Read when <kind of task>.
 

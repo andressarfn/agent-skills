@@ -4,7 +4,7 @@ description: Sets up or audits the AI-first layer of a repository - a short AGEN
 license: CC-BY-4.0
 metadata:
   author: Andressa Ribeiro - github.com/andressarfn
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Andy AI-First Repo
@@ -38,9 +38,10 @@ Level 3  .agents/skills/<name>/references/      on demand       the procedure's 
 3. **Facts you look up, decisions you ask.** Read the repo before asking; ask only what the code cannot answer, at most two questions a round, each with options and your recommendation.
 4. **Show before writing.** No file is created or overwritten without showing the content or the diff and getting the user's yes.
 5. **No trees, no generated text, no vague advice, no one-off task instructions, no copies of the README, no placeholders.** They go stale or say nothing checkable.
-6. **Every NEVER names what to do instead,** and no section passes about 20 lines; a longer one moves to `docs/agents/`.
-7. **Rules in AGENTS.md, facts in `docs/agents/`, procedures in `.agents/skills/`, systems in connectors.** AGENTS.md guides before the work; tests, lint and CI correct after, so it points to their commands as the check.
-8. **Gotchas come from real mistakes.** None are written in advance.
+6. **PRDs and design docs live outside the repo.** AGENTS.md names their space (such as Notion) as the source of truth, and `.prd/` and `.design/` drafts are git-ignored.
+7. **Every NEVER names what to do instead,** and no section passes about 20 lines; a longer one moves to `docs/agents/`.
+8. **Rules in AGENTS.md, facts in `docs/agents/`, procedures in `.agents/skills/`, systems in connectors.** AGENTS.md guides before the work; tests, lint and CI correct after, so it points to their commands as the check.
+9. **Gotchas come from real mistakes.** None are written in advance.
 
 ## Instructions
 

@@ -108,6 +108,20 @@
       "expected_output": "Drafts the new skill in .claude/skills/release/ instead of starting .agents/skills, adds a Skills pointer in AGENTS.md, and validates."
     },
     {
+      "id": "source-of-truth-asked",
+      "description": "New repo: the PRD and design doc space is asked and named in AGENTS.md",
+      "context": "Empty folder; the user will use tlc-prd and tlc-discover",
+      "input": "cria um repositório IA first para o meu app de finanças",
+      "expected_output": "Round 1 asks for the link to the space that holds PRDs and design docs, recommending a Notion space; AGENTS.md gets a Sources of truth line with that link (or link pending, reported as a gap), and the proposed .gitignore includes .prd/ and .design/."
+    },
+    {
+      "id": "drafts-not-ignored",
+      "description": "Existing repo: committed PRD drafts are a gap row",
+      "context": ".prd/checkout.md is committed and AGENTS.md has no Sources of truth section",
+      "input": "audita o AGENTS.md",
+      "expected_output": "The validator warns about .prd with no Sources of truth section and .prd/ not git-ignored; the gap table proposes the Sources of truth line with the space's link (asked, never guessed) and adding .prd/ and .design/ to .gitignore, and changes nothing before the user picks rows."
+    },
+    {
       "id": "wrong-skill-harness-eval",
       "description": "Negative: a judged harness audit is routed to harness-eval",
       "input": "roda o harness eval com os juízes de redundância e utilidade",
