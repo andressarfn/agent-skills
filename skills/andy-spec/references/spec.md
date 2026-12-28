@@ -91,8 +91,10 @@ Commit only the files under `docs/refinement/<task>/` (and `docs/refinement/deci
 
 Read `references/jira.md`, section "Stage 1: after the spec", and follow it. In short: read the story from the `Jira story` line, find or propose the backend subtask (one per task when the spec has `## Tasks`) with the refinement text, and propose moving the story from the technical refinement status to ready for development. Show every change at once and make them only on the user's yes in this session. Without a Jira connector, hand over the text ready to paste and the steps. Set `state.md` to `ready-for-development` once the story moved, and commit the updated `state.md` the same way as Step 8.
 
-### Step 10: Offer the sprint backlog and stop
+### Step 10: Offer the sprint backlog, suggest the readiness check and stop
 
 Follow `references/jira.md`, section "Stage 2: into the sprint": ask whether to move the story to the sprint backlog and assign the story and subtasks that have no assignee. On yes, make the changes, read them back and set `state.md` to `in-sprint-backlog`. On no, leave the phase at `ready-for-development`.
 
-Then stop. This skill writes no implementation plan: the team's implementation skill reads the refinement from the backend subtask and makes its own plan. Set the next step in `state.md` to `implement with the team's skill, then come back for verify`, commit `state.md` the same way as Step 8, and tell the user to come back to this skill for the verify phase once the work is implemented.
+Then suggest the team's Definition of Ready check, when `## Team sources` in `docs/refinement/decisions.md` names one: it reads the story and the backend subtask from Jira, so run it before the implementation. If the line is empty, ask once whether the team has such a check (a skill, a command or a checklist, or `none`) and save the answer there. Only suggest it: running it is the user's call. If it reports a gap, fix the spec, and update the subtask on the user's yes as in Stage 1.
+
+Then stop. This skill writes no implementation plan: the team's implementation skill reads the refinement from the backend subtask and makes its own plan. Set the next step in `state.md` to `run the readiness check, implement with the team's skill, then come back for verify`, commit `state.md` the same way as Step 8, and tell the user to come back to this skill for the verify phase once the work is implemented.

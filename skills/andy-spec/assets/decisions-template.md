@@ -21,4 +21,5 @@
 - **Story template**:
 - **Architecture docs**:
 - **Architecture docs read only when relevant**:
+- **Definition of Ready check**:
 - **Implementation statuses not touched by this skill**:

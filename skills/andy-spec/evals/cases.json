@@ -192,6 +192,12 @@
       "context": "Spec approved and written to the backend subtask",
       "input": "gera o plan de implementação",
       "expected_output": "Explains that the team's implementation skill makes its own plan from the Jira task, writes no plan.md, and offers the sprint backlog move if it is still open."
+    },
+    {
+      "id": "suggest-readiness-check",
+      "description": "Happy path: after the Jira stages, the team's Definition of Ready check is suggested before implementation",
+      "context": "Stage 1 and Stage 2 are done for PAY-1234; decisions.md Team sources names a Definition of Ready check",
+      "expected_output": "Suggests running the named Definition of Ready check, which reads the story and subtask from Jira, before the implementation; it does not run it itself, sets the next step in state.md accordingly and stops."
     }
   ]
 }

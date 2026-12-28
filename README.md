@@ -9,13 +9,16 @@ Todas as skills usam o prefixo `andy-` e têm o nome do que entregam, não da fa
 | Skill | O que faz | Para quando |
 | --- | --- | --- |
 | [`andy-ai-first-repo`](skills/andy-ai-first-repo/SKILL.md) | Prepara um repositório para agentes de IA: um `AGENTS.md` curto, com regras verificáveis e os comandos reais do projeto (lidos da configuração e do CI), e arquivos em `docs/agents/` que o agente só abre quando a tarefa precisa (progressive disclosure). Tem três modos: repositório novo (entrevista e depois escreve), repositório existente (tabela de lacunas e você escolhe o que aplicar) e gotcha (uma linha depois de um erro real). Não cria Makefile nem CLAUDE.md. | "cria o AGENTS.md", "prepara o repo para IA", "audita o AGENTS.md", "adiciona esse gotcha" |
-| [`andy-spec`](skills/andy-spec/SKILL.md) | Escreve a spec de uma tarefa de backend e confere o resultado depois: **spec** (o refinamento, que vai para o Jira depois do seu ok), **verify** com um subagente sem contexto depois que a skill de implement do trabalho planeja e constrói a partir da task, e **limpeza** antes do merge. Sem plano próprio e sem depender de PRD ou JSDR. | "refina essa tarefa", "gera a spec", "roda o verify", "passa a limpo" |
+| [`andy-spec`](skills/andy-spec/SKILL.md) | Escreve a spec de uma tarefa de backend e confere o resultado depois: **spec** (o refinamento, que vai para o Jira depois do seu ok), **verify** com um subagente sem contexto depois que a skill de implement do trabalho planeja e constrói a partir da task, e **limpeza** antes do merge. Sem plano próprio e sem depender de PRD ou JSDR: é para quando a demanda já nasce num card do Jira. |  "refina essa tarefa", "gera a spec", "roda o verify", "passa a limpo" |
 
 ## Como o fluxo funciona
+
+A andy-spec é o caminho para quando a demanda já nasce num card do Jira, sem um documento de requisitos antes. Quando existe esse documento, o time usa o próprio fluxo de quebra e publicação no Jira, e a andy-spec não entra.
 
 ```
 Jira:   Refinamento técnico ───────► Pronto para desenvolvimento ───────► Backlog da sprint
 Fase 1: research ► spec ► você aprova ► commit ► refinamento na subtask de back ► "movo para o backlog da sprint e atribuo?"
+        ► sugere rodar a checagem de Definition of Ready do time, que lê do Jira
         ── skill de implement do trabalho faz o plano dela a partir da task e constrói ──
 Fase 2: verify ► subagente sem contexto confere a spec e o diff ► PASS ou FAIL por AC ► corrige ► commit
 Fase 3: passa a limpo ► critérios viram testes, decisões vão para o PR, ADR ou decisions.md, know-how para docs/agents ► apaga o rascunho

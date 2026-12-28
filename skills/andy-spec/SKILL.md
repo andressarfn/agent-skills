@@ -23,8 +23,8 @@ Turn a backend work task into an approved spec, which is the refinement the team
 └──────┘   └─────────────────────────────────────┘   └────────┘   └──────────┘
  gate, commit,                                        fresh        tests, PR,
  Jira: subtask + ready for development,               sub-agent,   ADR, docs;
- then sprint backlog on a second yes                  PASS or      draft deleted
-                                                      FAIL per AC  before merge
+ then sprint backlog on a second yes,                 PASS or      draft deleted
+ then the team's readiness check                      FAIL per AC  before merge
 ```
 
 Most rework starts before the code: a product decision nobody asked, an acceptance criterion no run can settle, a task cut by layer, a completion claim nobody checked, an old spec left behind as wrong context. So the budget goes into one spec the user approves, written to Jira in the form the team's implementation skill reads, one reader who did not write the code, and a cleanup before the merge. This skill writes no implementation plan: the team's implementation skill makes its own from the Jira task.
@@ -67,7 +67,7 @@ What is committed, and where:
 
 | Phase | What it produces | Reference |
 | --- | --- | --- |
-| Spec | research, size check, gray areas asked, spec.md checked; then the gate, a commit, the backend subtask, the move to ready for development and the offer to move to the sprint backlog | [spec.md](references/spec.md) |
+| Spec | research, size check, gray areas asked, spec.md checked; then the gate, a commit, the backend subtask, the move to ready for development, the offer to move to the sprint backlog and the suggestion to run the team's Definition of Ready check | [spec.md](references/spec.md) |
 | Verify | after implementation: a fresh sub-agent's verdict per AC in verify.md, one fix round, then the report | [verify.md](references/verify.md) |
 | Clean up | before the merge: what lasts moves to tests, the PR, ADRs, `decisions.md` and `docs/agents/`; the task folder is deleted | [cleanup.md](references/cleanup.md) |
 
@@ -139,6 +139,7 @@ Not for personal projects (use `tlc-spec-lean`), writing the implementation plan
 
 | Situation | What to do |
 | --- | --- |
+| Demand already born as a Jira card, with no requirements document before it | This is the path this skill is for; a requirements document goes through the team's own breakdown and publishing flow instead |
 | Story in Refinamento técnico, no subtasks | Spec phase; after the gate, propose the backend subtask with the refinement and the move to Pronto para desenvolvimento, then offer the sprint backlog |
 | Bug with an obvious fix and no new rule | Say the spec can be skipped; on yes, a failing test and the fix go to the team's implementation skill |
 | Work too big for one reviewable pull request | Propose the task cut in `## Tasks`; after the gate, one backend subtask per task |
@@ -173,7 +174,7 @@ Result: the user sees AC-1..AC-4 and two questions with recommendations. Nothing
 
 User says: "aprovado, pode seguir"
 
-Actions: write the approval line, create `feature/PAY-1234-retry-refunds` on the user's yes, commit the task folder there and record the spec commit, read PAY-1234 (Refinamento técnico, no backend subtask) and ask: "Can I create [BE] Retry failed refunds under PAY-1234 with this refinement (what and why, AC-1..AC-4, out of scope, decisions) and move PAY-1234 to Pronto para desenvolvimento?" On "pode", make both changes and read them back. Then ask: "Can I move PAY-1234 to Backlog da sprint and assign it and [BE] Retry failed refunds to you?"
+Actions: write the approval line, create `feature/PAY-1234-retry-refunds` on the user's yes, commit the task folder there and record the spec commit, read PAY-1234 (Refinamento técnico, no backend subtask) and ask: "Can I create [BE] Retry failed refunds under PAY-1234 with this refinement (what and why, AC-1..AC-4, out of scope, decisions) and move PAY-1234 to Pronto para desenvolvimento?" On "pode", make both changes and read them back. Then ask: "Can I move PAY-1234 to Backlog da sprint and assign it and [BE] Retry failed refunds to you?" and suggest running the team's Definition of Ready check before implementing.
 
 Result: the story is in the sprint backlog with the refinement on its backend subtask, ready for the team's implementation skill.
 
