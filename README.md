@@ -1,15 +1,15 @@
 # agent-skills
 
-Skills próprias para agentes de IA (Claude Code, Cursor e outros que leem `SKILL.md`), feitas para o trabalho. Para projetos pessoais, use a [tlc-spec-lean](https://github.com/tech-leads-club/agent-skills) da Tech Leads Club.
+Skills próprias para agentes de IA (Claude Code, Cursor e outros que leem `SKILL.md`): uma para os meus projetos pessoais e outra para o fluxo do trabalho.
 
 Todas usam o prefixo `andy-` e o nome do que entregam, não da fase do fluxo.
 
 ## Skills
 
-| Skill | O que faz | Quando usar |
-| --- | --- | --- |
-| [`andy-spec`](docs/andy-spec.md) | Research, spec com critérios verificáveis e refinamento na subtask do Jira; depois verify e limpeza antes do merge | A demanda já nasce num card do Jira |
-| [`andy-ai-first-repo`](docs/andy-ai-first-repo.md) | Cria ou audita o `AGENTS.md`, com fatos em `docs/agents/` e procedimentos em `.agents/skills/` | Ao criar um repositório, auditar um `AGENTS.md` ou registrar um gotcha |
+| Skill | Para | O que faz | Quando usar |
+| --- | --- | --- | --- |
+| [`andy-spec`](docs/andy-spec.md) | Trabalho, dentro do harness que o time já tem | Research, spec com critérios verificáveis e refinamento na subtask do Jira; depois verify e limpeza antes do merge | A demanda já nasce num card do Jira |
+| [`andy-ai-first-repo`](docs/andy-ai-first-repo.md) | Projetos pessoais | Cria ou audita o `AGENTS.md`, com fatos em `docs/agents/` e procedimentos em `.agents/skills/` | Sempre que eu crio um repositório IA first, ou para auditar um `AGENTS.md` ou registrar um gotcha |
 
 O link de cada skill leva ao detalhe: como chamar, o que entra e sai, onde grava e os scripts de checagem.
 

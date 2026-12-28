@@ -2,6 +2,8 @@
 
 [Voltar ao README](../README.md) · [SKILL.md](../skills/andy-ai-first-repo/SKILL.md)
 
+Para os meus projetos pessoais: uso sempre que crio um repositório IA first, para ele já nascer com o `AGENTS.md` e o resto do harness.
+
 ## Resumo
 
 | | |

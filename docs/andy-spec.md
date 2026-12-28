@@ -2,6 +2,8 @@
 
 [Voltar ao README](../README.md) · [SKILL.md](../skills/andy-spec/SKILL.md)
 
+Criada para o fluxo do trabalho: ela se encaixa no harness que o time já tem (o template de story, a skill de implementação e a checagem de Definition of Ready) e não monta um novo. Para projetos pessoais, uso a [tlc-spec-lean](https://github.com/tech-leads-club/agent-skills) da Tech Leads Club.
+
 ## Resumo
 
 | | |
