@@ -32,14 +32,14 @@ Com card do Jira:             andy-spec ─► checagem de Definition of Ready �
 
 ## Instalação
 
+Com o CLI [skills](https://github.com/vercel-labs/skills), sem clonar nada:
+
 ```bash
-git clone https://github.com/andressarfn/agent-skills.git
-mkdir -p ~/.claude/skills
-ln -s "$(pwd)/agent-skills/skills/andy-spec" ~/.claude/skills/andy-spec
-ln -s "$(pwd)/agent-skills/skills/andy-ai-first-repo" ~/.claude/skills/andy-ai-first-repo
+npx skills add andressarfn/agent-skills --skill andy-ai-first-repo -a claude-code -g
+npx skills add andressarfn/agent-skills --skill andy-spec -a claude-code -g
 ```
 
-Num projeto só, use `.claude/skills/` na raiz do projeto. No Cursor e em outros agentes, linke a pasta para o diretório de skills da ferramenta. Com link simbólico, um `git pull` atualiza as skills. Links antigos de `andy-refinement`, `andy-spec-builder` ou `andy-plan-builder` podem ser apagados.
+O `-g` instala em `~/.claude/skills`, para todos os projetos. Sem ele, a skill vai para `.claude/skills/` do projeto atual. Para outros agentes, troque o `-a`. Links antigos de `andy-refinement`, `andy-spec-builder` ou `andy-plan-builder` podem ser apagados.
 
 As skills foram criadas com a `skill-architect` e avaliadas com a `skill-validator` da [Tech Leads Club](https://github.com/tech-leads-club/agent-skills).
 
