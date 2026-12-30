@@ -1,6 +1,6 @@
 # agent-skills
 
-Skills próprias para agentes de IA (Claude Code, Cursor e outros que leem `SKILL.md`): uma para os meus projetos pessoais e outra para o fluxo do trabalho.
+Skills próprias para agentes de IA (Claude Code, Cursor e outros que leem `SKILL.md`), hoje focadas no fluxo do trabalho.
 
 Todas usam o prefixo `andy-` e o nome do que entregam, não da fase do fluxo.
 
@@ -9,19 +9,17 @@ Todas usam o prefixo `andy-` e o nome do que entregam, não da fase do fluxo.
 | Skill | Para | O que faz | Quando usar |
 | --- | --- | --- | --- |
 | [`andy-spec`](docs/andy-spec.md) | Trabalho, dentro do harness que o time já tem | Research, spec com critérios verificáveis e refinamento na subtask do Jira; depois verify e limpeza antes do merge | A demanda já nasce num card do Jira |
-| [`andy-ai-first-repo`](docs/andy-ai-first-repo.md) | Projetos pessoais | Cria ou audita o `AGENTS.md`, com fatos em `docs/agents/` e procedimentos em `.agents/skills/` | Sempre que eu crio um repositório IA first, ou para auditar um `AGENTS.md` ou registrar um gotcha |
 
 O link de cada skill leva ao detalhe: como chamar, o que entra e sai, onde grava e os scripts de checagem.
 
 ## Diferenças
 
 - **andy-spec** trabalha numa tarefa, fala com o Jira (sempre com o seu sim) e não deixa o rascunho na main.
-- **andy-ai-first-repo** trabalha no repositório inteiro, uma vez no começo e depois em auditorias, e não fala com o Jira.
-- **Em relação à TLC:** a andy-spec é parecida com a tlc-spec-lean, mas parte de um card existente e não faz plano. A andy-ai-first-repo prepara o harness, que a TLC só audita (harness-eval).
+- **Em relação à TLC:** a andy-spec é parecida com a tlc-spec-lean, mas parte de um card existente e não faz plano.
 
 ## Projetos pessoais (com a TLC)
 
-Nos projetos pessoais, a andy-ai-first-repo vem antes de tudo. Depois sigo as skills da [Tech Leads Club](https://github.com/tech-leads-club/agent-skills): tlc-prd e tlc-discover quando precisa, tlc-tickets para quebrar em tickets e tlc-spec-lean em cada ticket.
+Nos projetos pessoais, sigo as skills da [Tech Leads Club](https://github.com/tech-leads-club/agent-skills): tlc-prd e tlc-discover quando precisa, tlc-tickets para quebrar em tickets e tlc-spec-lean em cada ticket.
 
 ## No trabalho (harness do time)
 
@@ -35,11 +33,10 @@ Com card do Jira:             andy-spec ─► checagem de Definition of Ready �
 Com o CLI [skills](https://github.com/vercel-labs/skills), sem clonar nada:
 
 ```bash
-npx skills add andressarfn/agent-skills --skill andy-ai-first-repo -a claude-code -g
 npx skills add andressarfn/agent-skills --skill andy-spec -a claude-code -g
 ```
 
-O `-g` instala em `~/.claude/skills`, para todos os projetos. Sem ele, a skill vai para `.claude/skills/` do projeto atual. Para outros agentes, troque o `-a`. Links antigos de `andy-refinement`, `andy-spec-builder` ou `andy-plan-builder` podem ser apagados.
+O `-g` instala em `~/.claude/skills`, para todos os projetos. Sem ele, a skill vai para `.claude/skills/` do projeto atual. Para outros agentes, troque o `-a`. Links antigos de `andy-refinement`, `andy-spec-builder`, `andy-plan-builder` ou `andy-ai-first-repo` podem ser apagados.
 
 As skills foram criadas com a `skill-architect` e avaliadas com a `skill-validator` da [Tech Leads Club](https://github.com/tech-leads-club/agent-skills).
 

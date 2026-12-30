@@ -43,8 +43,6 @@ No caminho (b), o passo a passo é:
 5. **Verify (opcional):** um subagente que não viu a implementação confere o diff contra a spec e dá PASS ou FAIL por critério.
 6. **Limpeza:** antes do merge, os critérios viram testes, as decisões vão para o PR, um ADR ou o `decisions.md`, e a pasta da tarefa é apagada.
 
-Antes disso, uma vez por repositório, a andy-ai-first-repo deixa o `AGENTS.md` com os comandos de teste e lint que todas essas etapas usam como checagem.
-
 ## Como o fluxo funciona
 
 ```
